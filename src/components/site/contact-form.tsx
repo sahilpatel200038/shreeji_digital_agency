@@ -168,7 +168,7 @@ function TurnstileWidget({ siteKey, resetKey }: { siteKey: string; resetKey: unk
     let cancelled = false;
     const mount = () => {
       if (cancelled || !box.current || !window.turnstile || widgetId.current) return;
-      widgetId.current = window.turnstile.render(box.current, { sitekey: siteKey, theme: "light", size: box.current.clientWidth < 300 ? "compact" : "normal", appearance: "interaction-only" });
+      widgetId.current = window.turnstile.render(box.current, { sitekey: siteKey, theme: "light", size: "normal", appearance: "interaction-only" });
     };
     let script: HTMLScriptElement | null = null;
     if (window.turnstile) mount();
@@ -195,5 +195,23 @@ function TurnstileWidget({ siteKey, resetKey }: { siteKey: string; resetKey: unk
     if (resetKey && widgetId.current) window.turnstile?.reset(widgetId.current);
   }, [resetKey]);
 
-  return <div ref={box} />;
+  // Cloudflare's box is a fixed 300 x 65 px. On phones where the form is narrower, shrink it to fit on one
+  // line instead of letting it be cut off or switching to the tall compact box.
+  const outer = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  useEffect(() => {
+    const el = outer.current;
+    if (!el) return;
+    const fit = () => setScale(Math.min(1, el.clientWidth / 300));
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <div ref={outer}>
+      <div ref={box} style={scale < 1 ? { transform: `scale(${scale})`, transformOrigin: "0 0", width: 300, marginBottom: `${(scale - 1) * 65}px` } : undefined} />
+    </div>
+  );
 }
