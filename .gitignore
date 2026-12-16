@@ -23,12 +23,10 @@
 
 # --- Next.js build output ---
 /.next/
+# every isolated build folder (NEXT_DIST_DIR=.next-e2e, .next-test, .next-verify, .next-shot, ...)
+/.next-*/
 /out/
-/.next-test/
-/.next-test2/
 /build
-# isolated build used by the Playwright suite (NEXT_DIST_DIR=.next-e2e)
-/.next-e2e/
 next-env.d.ts
 *.tsbuildinfo
 
@@ -73,9 +71,6 @@ skills-lock.json
 # --- deployment ---
 .vercel
 
-# --- screenshot/dev build output ---
-.next-shot/
-
 # --- secrets, certificates, database dumps & backups (never commit) ---
 *.pfx
 *.crt
@@ -104,13 +99,12 @@ id_ed25519*
 *.tar.gz
 *.tgz
 
-# --- local debug output (root-level screenshots from scripts/shot.mjs) ---
+# --- local debug output (root-level screenshots and one-off scripts) ---
 /shot-*.png
+/_*.mjs
+/_*.ts
 
 # --- uploads ---
 # Admin uploads live in MySQL (Media + MediaBlob), not on disk, so there is no uploads folder to
 # ignore or protect. If a file-based upload dir is ever added (e.g. public/uploads), do NOT ignore it
 # blindly: it holds production data and must be kept out of the deploy's overwrite/clean step.
-
-# isolated verification build (NEXT_DIST_DIR=.next-verify)
-/.next-verify/
