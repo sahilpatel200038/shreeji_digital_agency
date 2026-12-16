@@ -122,6 +122,21 @@ export default async function HomePage() {
             ))}
           </Stagger>
         </div>
+        {showStats && (
+          <Reveal>
+            <h3 className="sr-only">Results</h3>
+            <dl className="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-4">
+              {home.stats.map((s) => (
+                <div key={s.label} className="flex flex-col-reverse rounded-[var(--radius-card)] bg-forest-900 px-4 py-6 text-center">
+                  <dt className="mt-2 text-sm font-semibold tracking-wide text-white/80 uppercase">{s.label}</dt>
+                  <dd className="font-display text-4xl font-extrabold text-gradient md:text-5xl">
+                    <Counter value={s.value} prefix={s.prefix} suffix={s.suffix} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+        )}
       </Section>
       )}
 
@@ -157,7 +172,7 @@ export default async function HomePage() {
       </Section>
       )}
 
-      {showStats && (
+      {showStats && !home.showAbout && (
         <Section tone="forest" labelledBy="stats-title">
           <h2 id="stats-title" className="sr-only">
             Results
