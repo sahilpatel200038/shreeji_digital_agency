@@ -7,6 +7,8 @@ import { AppError, fieldErrorsFrom, run, type ActionResult } from "@/lib/action"
 import { leadSchema, looksLikeSpam } from "@/lib/validation/lead";
 import { getClientMeta } from "@/lib/crypto";
 import { hitRateLimit } from "@/lib/rate-limit";
+import { verifyTurnstile } from "@/lib/turnstile";
+import { headers } from "next/headers";
 
 const MIN_FILL_MS = 3_000;
 const MAX_AGE_MS = 24 * 3600 * 1000;
@@ -35,6 +37,13 @@ export async function submitLead(_prev: ContactState, formData: FormData): Promi
     });
     if (!parsed.success) throw new AppError("Please check the highlighted fields.", fieldErrorsFrom(parsed.error));
     if (looksLikeSpam(parsed.data.message)) throw new AppError("Your message contains too many links. Please remove some and try again.", { message: ["Too many links"] });
+
+    // Human check (Cloudflare Turnstile), when configured.
+    const h = await headers();
+    const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || undefined;
+    if (!(await verifyTurnstile(String(formData.get("cf-turnstile-response") ?? ""), ip))) {
+      throw new AppError("Please complete the security check above the Send button, then try again.");
+    }
 
     const meta = await getClientMeta();
     const limit = await hitRateLimit(`contact:${meta.ipHash}`, 5, 3600);

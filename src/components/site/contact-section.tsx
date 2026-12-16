@@ -4,6 +4,7 @@ import { Section } from "@/components/ui/layout";
 import { Icon } from "@/components/ui/icons";
 import { Reveal } from "@/components/motion/reveal";
 import { ContactForm } from "@/components/site/contact-form";
+import { turnstileSiteKey } from "@/lib/turnstile";
 import { linkTitle } from "@/lib/link-title";
 
 /** The single enquiry section shown directly above the footer on every public page. */
@@ -69,7 +70,7 @@ export async function ContactSection() {
           <h2 id="contact-title" className="t-h3 mb-6">
             {contact.formTitle}
           </h2>
-          <ContactForm services={services.map((s) => ({ slug: s.slug, title: s.title }))} />
+          <ContactForm services={services.map((s) => ({ slug: s.slug, title: s.title }))} turnstileSiteKey={turnstileSiteKey()} />
         </Reveal>
       </div>
     </Section>

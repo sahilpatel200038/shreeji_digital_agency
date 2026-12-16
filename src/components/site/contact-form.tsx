@@ -43,7 +43,7 @@ const input =
   "min-h-12 w-full rounded-[var(--radius-field)] border border-[#cbd5cc] bg-white px-4 py-3 text-base text-ink placeholder:text-muted/70 focus:border-forest-700 focus:outline-none focus:ring-4 focus:ring-gold-300/40 aria-[invalid=true]:border-danger";
 
 /** The one site-wide enquiry form. The page it is on is recorded as the lead source, and a service page preselects its service. */
-export function ContactForm({ services }: { services: { slug: string; title: string }[] }) {
+export function ContactForm({ services, turnstileSiteKey = null }: { services: { slug: string; title: string }[]; turnstileSiteKey?: string | null }) {
   const pathname = usePathname();
   const source = pathname || "/";
   const defaultService = services.find((s) => pathname === `/services/${s.slug}`)?.title ?? "";
@@ -118,6 +118,8 @@ export function ContactForm({ services }: { services: { slug: string; title: str
       <input type="hidden" name="t" value={startedAt} />
       <input type="hidden" name="source" value={source} />
 
+      {turnstileSiteKey && <TurnstileWidget siteKey={turnstileSiteKey} resetKey={state} />}
+
       <div id="contact-status" aria-live="polite">
         {state?.ok && (
           <p className="flex items-start gap-2 rounded-[var(--radius-field)] bg-forest-50 p-4 font-medium text-forest-800">
@@ -143,4 +145,55 @@ export function ContactForm({ services }: { services: { slug: string; title: str
 
 function fieldProps(p: { id: string; describedBy?: string; invalid: boolean }) {
   return { id: p.id, "aria-describedby": p.describedBy, "aria-invalid": p.invalid || undefined };
+}
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (el: HTMLElement, opts: { sitekey: string; theme?: string; size?: string; appearance?: string }) => string;
+      reset: (id?: string) => void;
+      remove: (id: string) => void;
+    };
+  }
+}
+
+const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+
+/** Cloudflare's human check. It usually passes on its own; it adds a hidden `cf-turnstile-response` field to the form. */
+function TurnstileWidget({ siteKey, resetKey }: { siteKey: string; resetKey: unknown }) {
+  const box = useRef<HTMLDivElement>(null);
+  const widgetId = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    let cancelled = false;
+    const mount = () => {
+      if (cancelled || !box.current || !window.turnstile || widgetId.current) return;
+      widgetId.current = window.turnstile.render(box.current, { sitekey: siteKey, theme: "light", size: "flexible", appearance: "interaction-only" });
+    };
+    let script: HTMLScriptElement | null = null;
+    if (window.turnstile) mount();
+    else {
+      script = document.querySelector<HTMLScriptElement>(`script[src="${TURNSTILE_SRC}"]`);
+      if (!script) {
+        script = document.createElement("script");
+        script.src = TURNSTILE_SRC;
+        script.async = true;
+        document.head.appendChild(script);
+      }
+      script.addEventListener("load", mount);
+    }
+    return () => {
+      cancelled = true;
+      script?.removeEventListener("load", mount);
+      if (widgetId.current && window.turnstile) window.turnstile.remove(widgetId.current);
+      widgetId.current = undefined;
+    };
+  }, [siteKey]);
+
+  // Tokens are single-use: get a fresh one after every submit attempt.
+  useEffect(() => {
+    if (resetKey && widgetId.current) window.turnstile?.reset(widgetId.current);
+  }, [resetKey]);
+
+  return <div ref={box} />;
 }
