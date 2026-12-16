@@ -35,7 +35,7 @@ async function authorize(request: Request) {
 }
 
 function slotOf(value: unknown): number | null {
-  if (typeof value !== "string" || !/^\d$/.test(value)) return null;
+  if (typeof value !== "string" || !/^\d{1,2}$/.test(value)) return null;
   const n = Number(value);
   return n < MAX_HOME_VIDEOS ? n : null;
 }

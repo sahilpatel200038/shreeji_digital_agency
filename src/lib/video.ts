@@ -10,7 +10,7 @@ const UPLOADED_VIDEO = /^\/media\/\d+(\?v=[0-9a-f]{1,16})?$/;
 const PUBLIC_VIDEO = /^\/images\/video\/[\w-]+(\.[\w-]+)*\.(mp4|webm)$/i;
 
 /** How many work-video cards the homepage can hold. */
-export const MAX_HOME_VIDEOS = 8;
+export const MAX_HOME_VIDEOS = 12;
 
 const YT_ID = /^[\w-]{11}$/;
 
