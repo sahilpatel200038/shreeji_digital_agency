@@ -38,14 +38,21 @@ export function coerceHomeForm(fd: FormData, raw: Record<string, unknown>) {
   };
   raw.whyUs = pairs("why", 4);
   raw.process = pairs("process", 6);
-  const videos = Array.from({ length: MAX_HOME_VIDEOS }, (_, i) => ({
-    title: String(fd.get(`video_title_${i}`) ?? "").trim(),
-    text: String(fd.get(`video_text_${i}`) ?? "").trim(),
-    url: String(fd.get(`video_url_${i}`) ?? "").trim(),
-  }));
-  // Keep card positions (uploads are saved per card), but drop empty cards at the end.
-  while (videos.length > 0 && !videos[videos.length - 1].title && !videos[videos.length - 1].text && !videos[videos.length - 1].url) videos.pop();
-  raw.videos = videos;
+  const videos = Array.from({ length: MAX_HOME_VIDEOS }, (_, i) => {
+    const order = Number(fd.get(`video_order_${i}`));
+    return {
+      title: String(fd.get(`video_title_${i}`) ?? "").trim(),
+      text: String(fd.get(`video_text_${i}`) ?? "").trim(),
+      url: String(fd.get(`video_url_${i}`) ?? "").trim(),
+      // Cards sort by their Position field; ties (or a blank position) keep the on-screen order.
+      order: Number.isFinite(order) && order > 0 ? order : i + 1,
+      i,
+    };
+  });
+  raw.videos = videos
+    .filter((v) => v.title || v.text || v.url)
+    .sort((a, b) => a.order - b.order || a.i - b.i)
+    .map(({ title, text, url }) => ({ title, text, url }));
   for (const k of Object.keys(raw)) if (/^(stat|why|process|video)_/.test(k)) delete raw[k];
 
   // Section switches and the pill list exist only on the dedicated Home screen. Checkboxes that are unticked are

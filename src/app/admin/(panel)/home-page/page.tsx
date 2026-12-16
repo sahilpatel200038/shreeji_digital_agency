@@ -105,7 +105,7 @@ export default async function HomePageEditor() {
           </Card>
 
           <Card title="Statistics">
-            <p className="mb-3 text-sm text-muted">Enter only figures you can substantiate with real data. Shown only when “Statistics” is ticked above.</p>
+            <p className="mb-3 text-sm text-muted">Enter only figures you can substantiate with real data. Shown inside the About section when “Statistics” is ticked above. Use Prefix for a sign before the number (e.g. ₹) and Suffix after it (e.g. +, x, Cr). Decimals like 2.2 are allowed.</p>
             <div className="space-y-3">
               {stats.map((st, i) => (
                 <div key={i} className="grid gap-3 sm:grid-cols-[1fr_70px_120px_90px]">
@@ -129,7 +129,7 @@ export default async function HomePageEditor() {
           </Card>
 
           <Card title={`Work videos (up to ${MAX_HOME_VIDEOS} cards)`}>
-            <p className="mb-3 text-sm text-muted">Upload one video per card (MP4 or WebM), paste an https:// YouTube or Vimeo link, or a file from the site folder such as /images/video/reel.mp4. Uploaded files and site-folder files autoplay muted on the homepage. Empty cards are hidden.</p>
+            <p className="mb-3 text-sm text-muted">Upload one video per card (MP4 or WebM), paste an https:// YouTube or Vimeo link, or a file from the site folder such as /images/video/reel.mp4. Uploaded files and site-folder files autoplay muted on the homepage. Empty cards are hidden. To change the order, edit the Position numbers and save.</p>
             <div className="grid gap-4 md:grid-cols-3">
               <TextInput label="Label" name="videosEyebrow" defaultValue={home.videosEyebrow} maxLength={60} />
               <TextInput label="Heading" name="videosTitle" defaultValue={home.videosTitle} maxLength={120} />
@@ -137,7 +137,8 @@ export default async function HomePageEditor() {
             </div>
             <div className="mt-3 space-y-3">
               {Array.from({ length: MAX_HOME_VIDEOS }, (_, i) => home.videos[i]).map((v, i) => (
-                <div key={i} className="grid gap-3 md:grid-cols-3">
+                <div key={i} className="grid gap-3 border-t border-line pt-3 md:grid-cols-[90px_1fr_1fr]">
+                  <TextInput label="Position" name={`video_order_${i}`} type="number" min={1} max={MAX_HOME_VIDEOS} defaultValue={i + 1} />
                   <TextInput label={`Video ${i + 1} title`} name={`video_title_${i}`} defaultValue={v?.title} maxLength={80} />
                   <TextInput label={`Video ${i + 1} description`} name={`video_text_${i}`} defaultValue={v?.text} maxLength={200} />
                   <VideoCardField slot={i} label={`Video ${i + 1}`} defaultUrl={v?.url ?? ""} />
