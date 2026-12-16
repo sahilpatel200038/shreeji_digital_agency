@@ -21,6 +21,13 @@ export function VideoCardField({ slot, label, defaultUrl }: { slot: number; labe
   const busy = progress !== null;
   const source = parseVideoUrl(url);
 
+  // When the saved value changes underneath this form (for example after a JSON import), show the new link
+  // instead of the stale one, so the next "Save homepage" cannot write an old or empty link back.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setUrl(defaultUrl);
+  }, [defaultUrl]);
+
   useEffect(
     () => () => {
       if (localPreview) URL.revokeObjectURL(localPreview);

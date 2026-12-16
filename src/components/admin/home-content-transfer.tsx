@@ -1,14 +1,12 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { importHomeContent } from "@/actions/home-content";
 
 const btn = "inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-field)] px-4 text-sm font-semibold disabled:opacity-60";
 
 /** Download this site's homepage statistics + work videos as a JSON file, or import such a file from another copy of the site. */
 export function HomeContentTransfer() {
-  const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState("");
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
@@ -23,9 +21,9 @@ export function HomeContentTransfer() {
       const r = await importHomeContent(text);
       setResult(r.ok ? { ok: true, text: r.message ?? "Imported." } : { ok: false, text: r.error });
       if (r.ok) {
-        if (fileRef.current) fileRef.current.value = "";
-        setFileName("");
-        router.refresh();
+        // Reload the whole page so every field in the homepage form above shows the imported values;
+        // otherwise pressing "Save homepage" afterwards could overwrite the import with the old values.
+        setTimeout(() => window.location.reload(), 1500);
       }
     });
   }
