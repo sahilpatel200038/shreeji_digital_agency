@@ -7,7 +7,7 @@ import { MediaError } from "@/lib/media/process";
 import { MAX_VIDEO_BYTES, VIDEO_FOLDER, checkVideo } from "@/lib/media/video";
 import { mediaUrl, saveVideoMedia } from "@/lib/media/store";
 import { SETTING_SCHEMAS } from "@/lib/settings/schema";
-import { uploadedVideoId } from "@/lib/video";
+import { MAX_HOME_VIDEOS, uploadedVideoId } from "@/lib/video";
 import { audit } from "@/lib/audit";
 import { revalidateSite } from "@/lib/action";
 import { hitRateLimit } from "@/lib/rate-limit";
@@ -34,17 +34,19 @@ async function authorize(request: Request) {
   return { user };
 }
 
-function slotOf(value: unknown): 0 | 1 | null {
-  return value === "0" ? 0 : value === "1" ? 1 : null;
+function slotOf(value: unknown): number | null {
+  if (typeof value !== "string" || !/^\d$/.test(value)) return null;
+  const n = Number(value);
+  return n < MAX_HOME_VIDEOS ? n : null;
 }
 
 /** Sets one homepage video card's link. Only that card changes; the other card and all text are kept. */
-async function setSlotUrl(slot: 0 | 1, url: string, userId: number) {
+async function setSlotUrl(slot: number, url: string, userId: number) {
   const prev = await db.setting.findUnique({ where: { key: "home" } });
   const current = (prev?.value ?? {}) as { videos?: { title?: string; text?: string; url?: string }[] };
   const parsed = SETTING_SCHEMAS.home.parse(current);
   const previousUrl = parsed.videos[slot]?.url ?? "";
-  const videos = [0, 1].map((i) => parsed.videos[i] ?? { title: "", text: "", url: "" });
+  const videos = Array.from({ length: Math.max(parsed.videos.length, slot + 1) }, (_, i) => parsed.videos[i] ?? { title: "", text: "", url: "" });
   videos[slot] = { ...videos[slot], url };
   const next = SETTING_SCHEMAS.home.parse({ ...parsed, videos });
   await db.setting.upsert({

@@ -15,6 +15,7 @@ import { HeroText, Reveal, Stagger, StaggerItem } from "@/components/motion/reve
 import { Counter } from "@/components/motion/counter";
 import { TestimonialCard } from "@/components/site/cards";
 import { VideoPlayer } from "@/components/ui/video-player";
+import { AutoplayVideo } from "@/components/ui/autoplay-video";
 import { parseVideoUrl } from "@/lib/video";
 import { Slider } from "@/components/ui/slider";
 import { ServicesSliderSection, WorkSliderSection } from "@/components/site/slider-sections";
@@ -44,6 +45,10 @@ export default async function HomePage() {
   const showTestimonials = home.showTestimonials && testimonials.length > 0;
   const showFaq = home.showFaq && faqs.length > 0;
   const showStats = home.showStats && home.stats.length > 0;
+  const workVideos = home.videos.flatMap((v) => {
+    const source = v.url ? parseVideoUrl(v.url) : null;
+    return source ? [{ v, source }] : [];
+  });
 
   return (
     <>
@@ -206,19 +211,32 @@ export default async function HomePage() {
       {home.showVideos && (
       <Section tone="paper" id="videos" labelledBy="videos-title" className="scroll-mt-20">
         <SectionHeading id="videos-title" eyebrow={home.videosEyebrow} title={home.videosTitle} text={home.videosText} />
-        <Stagger className="grid gap-8 md:grid-cols-2">
-          {[0, 1].map((i) => {
-            const v = home.videos[i];
-            const title = v?.title || `Work video ${i + 1}`;
-            return (
+        {workVideos.length > 0 ? (
+          <Stagger className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+            {workVideos.map(({ v, source }, i) => {
+              const title = v.title || `Work video ${i + 1}`;
+              return (
+                <StaggerItem key={`${i}-${v.url}`}>
+                  {source.kind === "file" ? (
+                    <AutoplayVideo src={source.src} title={title} className="aspect-[9/16] w-full" />
+                  ) : (
+                    <VideoPlayer source={source} title={title} />
+                  )}
+                  <h3 className="mt-3 text-base font-bold md:text-lg">{title}</h3>
+                  {v.text && <p className="mt-1 text-sm text-muted md:text-[15px]">{v.text}</p>}
+                </StaggerItem>
+              );
+            })}
+          </Stagger>
+        ) : (
+          <Stagger className="grid gap-8 md:grid-cols-2">
+            {[0, 1].map((i) => (
               <StaggerItem key={i}>
-                <VideoPlayer source={v?.url ? parseVideoUrl(v.url) : null} title={title} />
-                <h3 className="mt-4 text-xl font-bold">{title}</h3>
-                {v?.text && <p className="mt-1.5 text-muted">{v.text}</p>}
+                <VideoPlayer source={null} title={home.videos[i]?.title || `Work video ${i + 1}`} />
               </StaggerItem>
-            );
-          })}
-        </Stagger>
+            ))}
+          </Stagger>
+        )}
       </Section>
       )}
 

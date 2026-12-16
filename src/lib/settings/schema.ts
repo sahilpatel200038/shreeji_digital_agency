@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { isSafeHref } from "@/lib/safe-url";
-import { parseVideoUrl } from "@/lib/video";
+import { MAX_HOME_VIDEOS, parseVideoUrl } from "@/lib/video";
 
 const text = (max: number, def = "") => z.string().trim().max(max).default(def);
 const optionalUrl = z
@@ -87,7 +87,7 @@ const videoUrl = z
   .trim()
   .max(500)
   .default("")
-  .refine((v) => v === "" || parseVideoUrl(v) !== null, "Use an https:// YouTube or Vimeo link, a direct .mp4/.webm file, or an uploaded video");
+  .refine((v) => v === "" || parseVideoUrl(v) !== null, "Use an https:// YouTube or Vimeo link, a direct .mp4/.webm file, a /images/video/... file, or an uploaded video");
 
 export const DEFAULT_VIDEOS = [
   { title: "Project walkthrough", text: "A look at how we plan and deliver a campaign for our clients.", url: "" },
@@ -136,7 +136,7 @@ export const homeSchema = z.object({
   videosTitle: text(120, "My Work in Action"),
   videosText: text(300, "Two short videos showing the projects and the work we do for our clients."),
   /** Exactly two cards; an empty url shows a "coming soon" placeholder. */
-  videos: z.array(z.object({ title: z.string().trim().max(80), text: z.string().trim().max(200), url: videoUrl })).max(2).default(DEFAULT_VIDEOS),
+  videos: z.array(z.object({ title: z.string().trim().max(80), text: z.string().trim().max(200), url: videoUrl })).max(MAX_HOME_VIDEOS).default(DEFAULT_VIDEOS),
   eyebrow: text(80, "Premium Marketing Agency"),
   headline: text(120, "Where Brands Command Attention"),
   subheadline: text(300, "Strategic marketing, design and technology that turns attention into measurable business growth."),

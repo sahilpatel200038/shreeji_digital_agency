@@ -1,3 +1,4 @@
+import { MAX_HOME_VIDEOS } from "@/lib/video";
 /** Form → settings-value coercions shared by Admin > Settings and the dedicated Home / Contact screens. */
 
 export const HOME_SECTION_FLAGS = [
@@ -37,11 +38,14 @@ export function coerceHomeForm(fd: FormData, raw: Record<string, unknown>) {
   };
   raw.whyUs = pairs("why", 4);
   raw.process = pairs("process", 6);
-  raw.videos = [0, 1].map((i) => ({
+  const videos = Array.from({ length: MAX_HOME_VIDEOS }, (_, i) => ({
     title: String(fd.get(`video_title_${i}`) ?? "").trim(),
     text: String(fd.get(`video_text_${i}`) ?? "").trim(),
     url: String(fd.get(`video_url_${i}`) ?? "").trim(),
   }));
+  // Keep card positions (uploads are saved per card), but drop empty cards at the end.
+  while (videos.length > 0 && !videos[videos.length - 1].title && !videos[videos.length - 1].text && !videos[videos.length - 1].url) videos.pop();
+  raw.videos = videos;
   for (const k of Object.keys(raw)) if (/^(stat|why|process|video)_/.test(k)) delete raw[k];
 
   // Section switches and the pill list exist only on the dedicated Home screen. Checkboxes that are unticked are

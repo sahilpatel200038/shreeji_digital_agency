@@ -6,12 +6,18 @@ export type VideoSource =
 /** `/media/<id>` with the optional cache-busting `?v=` the media helpers add. */
 const UPLOADED_VIDEO = /^\/media\/\d+(\?v=[0-9a-f]{1,16})?$/;
 
+/** A video file placed in the site's own `public/images/video` folder, e.g. `/images/video/reel.mp4`. */
+const PUBLIC_VIDEO = /^\/images\/video\/[\w-]+(\.[\w-]+)*\.(mp4|webm)$/i;
+
+/** How many work-video cards the homepage can hold. */
+export const MAX_HOME_VIDEOS = 8;
+
 const YT_ID = /^[\w-]{11}$/;
 
 /** Turns a pasted https:// video link into something the player can use. Returns null for anything unsupported. */
 export function parseVideoUrl(value: string): VideoSource | null {
   // A video uploaded in Admin is served by our own media route.
-  if (UPLOADED_VIDEO.test(value.trim())) return { kind: "file", src: value.trim(), thumbnail: null };
+  if (UPLOADED_VIDEO.test(value.trim()) || PUBLIC_VIDEO.test(value.trim())) return { kind: "file", src: value.trim(), thumbnail: null };
   let u: URL;
   try {
     u = new URL(value.trim());

@@ -12,7 +12,7 @@ const TYPES = ["video/mp4", "video/webm"];
  * One homepage video card: a link field plus a single-file upload. An upload is saved straight away (so it survives a
  * refresh) and fills the link field with the stored video's address; Remove clears the card, leaving the other card alone.
  */
-export function VideoCardField({ slot, label, defaultUrl }: { slot: 0 | 1; label: string; defaultUrl: string }) {
+export function VideoCardField({ slot, label, defaultUrl }: { slot: number; label: string; defaultUrl: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState(defaultUrl);
   const [localPreview, setLocalPreview] = useState<string | null>(null);

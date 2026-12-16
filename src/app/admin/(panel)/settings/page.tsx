@@ -6,6 +6,7 @@ import { MediaPicker } from "@/components/admin/media-picker";
 import { Card, PageHeader } from "@/components/admin/ui";
 import { saveSettings } from "@/actions/settings";
 import { lockKey } from "@/lib/lock-keys";
+import { MAX_HOME_VIDEOS } from "@/lib/video";
 
 export const dynamic = "force-dynamic";
 
@@ -106,15 +107,15 @@ export default async function SettingsPage() {
               </div>
             ))}
           </div>
-          <h3 className="t-h3 mt-6 mb-3 !text-lg">Work videos (2 cards)</h3>
-          <p className="mb-3 text-sm text-muted">Paste an https:// YouTube or Vimeo link, or a direct .mp4/.webm file. Leave a link empty to show a &quot;coming soon&quot; card.</p>
+          <h3 className="t-h3 mt-6 mb-3 !text-lg">Work videos (up to {MAX_HOME_VIDEOS} cards)</h3>
+          <p className="mb-3 text-sm text-muted">Paste an https:// YouTube or Vimeo link, a direct .mp4/.webm file, or a site-folder file such as /images/video/reel.mp4. Empty cards are hidden.</p>
           <div className="grid gap-4 md:grid-cols-3">
             <TextInput label="Section label" name="videosEyebrow" defaultValue={s.home.videosEyebrow} maxLength={60} />
             <TextInput label="Section heading" name="videosTitle" defaultValue={s.home.videosTitle} maxLength={120} />
             <TextInput label="Section intro" name="videosText" defaultValue={s.home.videosText} maxLength={300} />
           </div>
           <div className="mt-3 space-y-3">
-            {Array.from({ length: 2 }, (_, i) => s.home.videos[i]).map((v, i) => (
+            {Array.from({ length: MAX_HOME_VIDEOS }, (_, i) => s.home.videos[i]).map((v, i) => (
               <div key={i} className="grid gap-3 md:grid-cols-3">
                 <TextInput label={`Video ${i + 1} title`} name={`video_title_${i}`} defaultValue={v?.title} maxLength={80} />
                 <TextInput label={`Video ${i + 1} description`} name={`video_text_${i}`} defaultValue={v?.text} maxLength={200} />

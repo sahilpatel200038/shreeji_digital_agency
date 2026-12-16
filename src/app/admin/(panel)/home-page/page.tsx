@@ -7,6 +7,7 @@ import { siteUrl } from "@/lib/env";
 import { AdminForm, CheckboxField, TextArea, TextInput } from "@/components/admin/admin-form";
 import { MediaPicker } from "@/components/admin/media-picker";
 import { VideoCardField } from "@/components/admin/video-card-field";
+import { MAX_HOME_VIDEOS } from "@/lib/video";
 import { SeoPanel } from "@/components/admin/seo-panel";
 import { Card, LinkButton, PageHeader } from "@/components/admin/ui";
 import { saveHomePage } from "@/actions/site-content";
@@ -127,19 +128,19 @@ export default async function HomePageEditor() {
             </div>
           </Card>
 
-          <Card title="Work videos (2 cards)">
-            <p className="mb-3 text-sm text-muted">Upload one video per card (MP4 or WebM), or paste an https:// YouTube or Vimeo link. Leave a card empty to show a “coming soon” card.</p>
+          <Card title={`Work videos (up to ${MAX_HOME_VIDEOS} cards)`}>
+            <p className="mb-3 text-sm text-muted">Upload one video per card (MP4 or WebM), paste an https:// YouTube or Vimeo link, or a file from the site folder such as /images/video/reel.mp4. Uploaded files and site-folder files autoplay muted on the homepage. Empty cards are hidden.</p>
             <div className="grid gap-4 md:grid-cols-3">
               <TextInput label="Label" name="videosEyebrow" defaultValue={home.videosEyebrow} maxLength={60} />
               <TextInput label="Heading" name="videosTitle" defaultValue={home.videosTitle} maxLength={120} />
               <TextInput label="Intro" name="videosText" defaultValue={home.videosText} maxLength={300} />
             </div>
             <div className="mt-3 space-y-3">
-              {Array.from({ length: 2 }, (_, i) => home.videos[i]).map((v, i) => (
+              {Array.from({ length: MAX_HOME_VIDEOS }, (_, i) => home.videos[i]).map((v, i) => (
                 <div key={i} className="grid gap-3 md:grid-cols-3">
                   <TextInput label={`Video ${i + 1} title`} name={`video_title_${i}`} defaultValue={v?.title} maxLength={80} />
                   <TextInput label={`Video ${i + 1} description`} name={`video_text_${i}`} defaultValue={v?.text} maxLength={200} />
-                  <VideoCardField slot={i as 0 | 1} label={`Video ${i + 1}`} defaultUrl={v?.url ?? ""} />
+                  <VideoCardField slot={i} label={`Video ${i + 1}`} defaultUrl={v?.url ?? ""} />
                 </div>
               ))}
             </div>
