@@ -150,22 +150,30 @@ export default async function HomePage() {
       <Section tone="paper" id="videos" labelledBy="videos-title" className="scroll-mt-20">
         <SectionHeading id="videos-title" eyebrow={home.videosEyebrow} title={home.videosTitle} text={home.videosText} />
         {workVideos.length > 0 ? (
-          <Stagger className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-            {workVideos.map(({ v, source }, i) => {
-              const title = v.title || `Work video ${i + 1}`;
-              return (
-                <StaggerItem key={`${i}-${v.url}`}>
-                  {source.kind === "file" ? (
-                    <AutoplayVideo src={source.src} title={title} className="aspect-[9/16] w-full" />
-                  ) : (
-                    <VideoPlayer source={source} title={title} />
-                  )}
-                  <h3 className="mt-3 text-base font-bold md:text-lg">{title}</h3>
-                  {v.text && <p className="mt-1 text-sm text-muted md:text-[15px]">{v.text}</p>}
-                </StaggerItem>
-              );
-            })}
-          </Stagger>
+          <Reveal>
+            <Slider
+              label="Work videos"
+              cols={{ sm: 3, lg: 4 }}
+              mobile={1.6}
+              delay={6000}
+              items={workVideos.map(({ v, source }, i) => {
+                const title = v.title || `Work video ${i + 1}`;
+                return (
+                  <div key={`${i}-${v.url}`}>
+                    {source.kind === "file" ? (
+                      <AutoplayVideo src={source.src} title={title} className="aspect-[9/16] w-full" />
+                    ) : (
+                      <VideoPlayer source={source} title={title} />
+                    )}
+                    <h3 className="mt-3 text-base leading-snug font-bold md:text-lg">
+                      {title}
+                    </h3>
+                    {v.text && <p className="mt-0.5 truncate text-sm text-muted">{v.text}</p>}
+                  </div>
+                );
+              })}
+            />
+          </Reveal>
         ) : (
           <Stagger className="grid gap-8 md:grid-cols-2">
             {[0, 1].map((i) => (

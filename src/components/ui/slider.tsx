@@ -19,11 +19,14 @@ export function Slider({
   label,
   cols = { sm: 2, lg: 3 },
   delay = 4500,
+  mobile = 1.12,
 }: {
   items: ReactNode[];
   label: string;
   cols?: { sm: number; lg: number };
   delay?: number;
+  /** Slides visible on phones; a fraction shows the edge of the next slide. */
+  mobile?: number;
 }) {
   const swiperRef = useRef<SwiperType | null>(null);
   const [locked, setLocked] = useState(false);
@@ -73,7 +76,7 @@ export function Slider({
         rewind
         speed={600}
         spaceBetween={20}
-        slidesPerView={1.12}
+        slidesPerView={mobile}
         breakpoints={{ 640: { slidesPerView: cols.sm }, 1024: { slidesPerView: cols.lg } }}
         keyboard={{ enabled: true, onlyInViewport: true }}
         a11y={{ slideLabelMessage: "{{index}} of {{slidesLength}}", prevSlideMessage: "Previous", nextSlideMessage: "Next" }}
