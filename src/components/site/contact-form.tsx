@@ -168,7 +168,7 @@ function TurnstileWidget({ siteKey, resetKey }: { siteKey: string; resetKey: unk
     let cancelled = false;
     const mount = () => {
       if (cancelled || !box.current || !window.turnstile || widgetId.current) return;
-      widgetId.current = window.turnstile.render(box.current, { sitekey: siteKey, theme: "light", size: "flexible", appearance: "interaction-only" });
+      widgetId.current = window.turnstile.render(box.current, { sitekey: siteKey, theme: "light", size: box.current.clientWidth < 300 ? "compact" : "normal", appearance: "interaction-only" });
     };
     let script: HTMLScriptElement | null = null;
     if (window.turnstile) mount();
