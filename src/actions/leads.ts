@@ -20,6 +20,7 @@ export async function updateLeadStatus(fd: FormData): Promise<void> {
     if (!lead) throw new AppError("That lead no longer exists.");
     await db.lead.update({ where: { id }, data: { status: status.data } });
     await audit(user.id, "lead.status", "lead", id, `${lead.status} → ${status.data}`);
+    revalidatePath("/admin", "layout"); // the sidebar's new-leads count
     return "Status updated";
   });
 }
@@ -46,6 +47,7 @@ export async function deleteLead(fd: FormData): Promise<void> {
     if (!lead) throw new AppError("That lead no longer exists.");
     await db.lead.delete({ where: { id } });
     await audit(user.id, "lead.delete", "lead", id, "Lead deleted");
+    revalidatePath("/admin", "layout");
     return "Lead deleted";
   });
 }

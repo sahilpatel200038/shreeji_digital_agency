@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { UnsavedChangesProvider, useUnsavedGuard } from "@/components/admin/unsaved-changes";
 import { AdminNavTracker } from "@/components/admin/back-button";
 
-export type AdminNavItem = { href: string; label: string; icon: string };
+export type AdminNavItem = { href: string; label: string; icon: string; /** Small count shown after the label, e.g. new leads. */ badge?: number };
 
 export function AdminShell(props: {
   nav: AdminNavItem[];
@@ -74,7 +74,12 @@ function ShellInner({
               )}
             >
               <Icon name={n.icon} size={20} />
-              {n.label}
+              <span className="flex-1">{n.label}</span>
+              {n.badge ? (
+                <span className="min-w-6 rounded-full bg-gold-300 px-1.5 py-0.5 text-center text-xs font-bold text-forest-900" aria-label={`${n.badge} new`}>
+                  {n.badge > 99 ? "99+" : n.badge}
+                </span>
+              ) : null}
             </Link>
           </li>
         ))}

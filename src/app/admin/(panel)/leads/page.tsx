@@ -39,18 +39,39 @@ export default async function LeadsList({ searchParams }: { searchParams: Promis
         <table className="w-full min-w-[820px]">
           <thead><tr><th className={th}>Name</th><th className={th}>Contact</th><th className={th}>Service</th><th className={th}>Status</th><th className={th}>Received</th></tr></thead>
           <tbody className="divide-y divide-line">
-            {items.map((l) => (
-              <tr key={l.id} className="hover:bg-forest-50/50">
-                <td className={td}>
-                  <Link href={`/admin/leads/${l.id}`} className="font-semibold text-forest-900 hover:text-bronze-700">{l.firstName} {l.lastName}</Link>
-                  {l.company && <span className="block text-sm text-muted">{l.company}</span>}
-                </td>
-                <td className={td}><span className="block">{l.email}</span><span className="block text-sm text-muted">{l.phone}</span></td>
-                <td className={`${td} text-muted`}>{l.service || "—"}</td>
-                <td className={td}><StatusBadge status={l.status} /></td>
-                <td className={`${td} text-muted`}>{formatDate(l.createdAt, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}</td>
-              </tr>
-            ))}
+            {items.map((l) => {
+              // Every cell links to the lead, so a click anywhere on the row opens it.
+              const href = `/admin/leads/${l.id}`;
+              const cell = "block -mx-1 px-1";
+              return (
+                <tr key={l.id} className={`cursor-pointer hover:bg-forest-50/50 ${l.status === "NEW" ? "bg-gold-300/10" : ""}`}>
+                  <td className={td}>
+                    <Link href={href} className={`${cell} font-semibold text-forest-900 hover:text-bronze-700`}>
+                      {l.firstName} {l.lastName}
+                      {l.company && <span className="block text-sm font-normal text-muted">{l.company}</span>}
+                    </Link>
+                  </td>
+                  <td className={td}>
+                    <Link href={href} tabIndex={-1} className={cell}>
+                      <span className="block">{l.email}</span>
+                      <span className="block text-sm text-muted">{l.phone}</span>
+                    </Link>
+                  </td>
+                  <td className={`${td} text-muted`}>
+                    <Link href={href} tabIndex={-1} className={cell}>{l.service || "—"}</Link>
+                  </td>
+                  <td className={td}>
+                    <Link href={href} tabIndex={-1} className={cell}><StatusBadge status={l.status} /></Link>
+                  </td>
+                  <td className={`${td} text-muted`}>
+                    <Link href={href} tabIndex={-1} className={`${cell} flex items-center justify-between gap-3`}>
+                      {formatDate(l.createdAt, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}
+                      <span className="font-semibold text-bronze-700" aria-hidden="true">Open →</span>
+                    </Link>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
         {items.length === 0 && <Empty>{q || status ? "No leads match these filters." : "No leads yet. Contact form submissions will appear here."}</Empty>}

@@ -1,6 +1,8 @@
 "use server";
 
+import { after } from "next/server";
 import { db } from "@/lib/db";
+import { sendLeadNotification } from "@/lib/mail";
 import { AppError, fieldErrorsFrom, run, type ActionResult } from "@/lib/action";
 import { leadSchema, looksLikeSpam } from "@/lib/validation/lead";
 import { getClientMeta } from "@/lib/crypto";
@@ -41,8 +43,18 @@ export async function submitLead(_prev: ContactState, formData: FormData): Promi
     }
 
     const source = String(formData.get("source") ?? "").slice(0, 255);
-    await db.lead.create({
+    const lead = await db.lead.create({
       data: { ...parsed.data, source: source.startsWith("/") ? source : "", ipHash: meta.ipHash, userAgent: meta.userAgent },
+    });
+
+    // E-mail the team after the visitor already has their answer. The lead is saved either way; a mail
+    // problem is only logged.
+    after(async () => {
+      try {
+        await sendLeadNotification(lead);
+      } catch (err) {
+        console.error(JSON.stringify({ level: "error", msg: "lead_mail_failed", leadId: lead.id, error: String(err) }));
+      }
     });
 
     return { ok: true, message: "Thank you! Your enquiry has been received. We will get back to you shortly." };
