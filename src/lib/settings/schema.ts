@@ -142,7 +142,7 @@ export const homeSchema = z.object({
   subheadline: text(300, "Strategic marketing, design and technology that turns attention into measurable business growth."),
   showStats: z.boolean().default(false),
   stats: z
-    .array(z.object({ label: z.string().trim().max(80), value: z.number().min(0).max(1_000_000), suffix: z.string().trim().max(8).default("") }))
+    .array(z.object({ label: z.string().trim().max(80), value: z.number().min(0).max(1_000_000), prefix: z.string().trim().max(4).default(""), suffix: z.string().trim().max(8).default("") }))
     .max(6)
     .default([]),
 });

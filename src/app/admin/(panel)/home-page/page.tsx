@@ -107,9 +107,10 @@ export default async function HomePageEditor() {
             <p className="mb-3 text-sm text-muted">Enter only figures you can substantiate with real data. Shown only when “Statistics” is ticked above.</p>
             <div className="space-y-3">
               {stats.map((st, i) => (
-                <div key={i} className="grid gap-3 sm:grid-cols-[1fr_120px_90px]">
+                <div key={i} className="grid gap-3 sm:grid-cols-[1fr_70px_120px_90px]">
                   <TextInput label={`Statistic ${i + 1} label`} name={`stat_label_${i}`} defaultValue={st?.label} maxLength={80} />
-                  <TextInput label="Value" name={`stat_value_${i}`} type="number" min={0} defaultValue={st?.value} />
+                  <TextInput label="Prefix" name={`stat_prefix_${i}`} defaultValue={st?.prefix} maxLength={4} placeholder="₹" />
+                  <TextInput label="Value" name={`stat_value_${i}`} type="number" min={0} step="any" defaultValue={st?.value} />
                   <TextInput label="Suffix" name={`stat_suffix_${i}`} defaultValue={st?.suffix} maxLength={8} placeholder="% or +" />
                 </div>
               ))}

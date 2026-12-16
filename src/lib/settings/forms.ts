@@ -19,11 +19,11 @@ const lines = (v: FormDataEntryValue | null) =>
 /** Turns the Homepage form fields into the typed `home` settings value (mutates `raw`). */
 export function coerceHomeForm(fd: FormData, raw: Record<string, unknown>) {
   raw.showStats = fd.get("showStats") === "on";
-  const stats: { label: string; value: number; suffix: string }[] = [];
+  const stats: { label: string; value: number; prefix: string; suffix: string }[] = [];
   for (let i = 0; i < 4; i++) {
     const label = String(fd.get(`stat_label_${i}`) ?? "").trim();
     const value = Number(fd.get(`stat_value_${i}`));
-    if (label && Number.isFinite(value)) stats.push({ label, value, suffix: String(fd.get(`stat_suffix_${i}`) ?? "").trim() });
+    if (label && Number.isFinite(value)) stats.push({ label, value, prefix: String(fd.get(`stat_prefix_${i}`) ?? "").trim(), suffix: String(fd.get(`stat_suffix_${i}`) ?? "").trim() });
   }
   raw.stats = stats;
   const pairs = (prefix: string, n: number) => {

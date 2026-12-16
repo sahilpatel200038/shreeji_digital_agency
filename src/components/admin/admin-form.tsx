@@ -358,9 +358,10 @@ type TextProps = {
   readOnly?: boolean;
   min?: number;
   max?: number;
+  step?: number | "any";
 };
 
-export function TextInput({ label, name, defaultValue, hint, required, type = "text", maxLength, placeholder, className, readOnly, min, max }: TextProps) {
+export function TextInput({ label, name, defaultValue, hint, required, type = "text", maxLength, placeholder, className, readOnly, min, max, step }: TextProps) {
   const [visible, setVisible] = useState(false);
   const isPassword = type === "password";
   return (
@@ -378,6 +379,7 @@ export function TextInput({ label, name, defaultValue, hint, required, type = "t
             readOnly={readOnly}
             min={min}
             max={max}
+            step={step}
             aria-invalid={p.invalid || undefined}
             aria-describedby={p.describedBy}
             className={isPassword ? `${inputClass} pr-12` : inputClass}

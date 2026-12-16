@@ -166,7 +166,7 @@ export default async function HomePage() {
             {home.stats.map((s) => (
               <div key={s.label}>
                 <dd className="font-display text-5xl font-extrabold text-gradient">
-                  <Counter value={s.value} suffix={s.suffix} />
+                  <Counter value={s.value} prefix={s.prefix} suffix={s.suffix} />
                 </dd>
                 <dt className="mt-2 text-white/80">{s.label}</dt>
               </div>
