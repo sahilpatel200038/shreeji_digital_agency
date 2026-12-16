@@ -9,6 +9,7 @@ import { MediaPicker } from "@/components/admin/media-picker";
 import { VideoCardField } from "@/components/admin/video-card-field";
 import { MAX_HOME_VIDEOS } from "@/lib/video";
 import { SeoPanel } from "@/components/admin/seo-panel";
+import { HomeContentTransfer } from "@/components/admin/home-content-transfer";
 import { Card, LinkButton, PageHeader } from "@/components/admin/ui";
 import { saveHomePage } from "@/actions/site-content";
 import { lockKey } from "@/lib/lock-keys";
@@ -176,6 +177,9 @@ export default async function HomePageEditor() {
           </Card>
         </div>
       </AdminForm>
+      <Card title="Copy statistics and videos to another site (JSON)" className="mt-6">
+        <HomeContentTransfer />
+      </Card>
     </>
   );
 }
