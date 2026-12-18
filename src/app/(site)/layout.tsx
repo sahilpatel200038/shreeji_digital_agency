@@ -3,6 +3,7 @@ import Script from "next/script";
 import { SiteHeader } from "@/components/site/site-header";
 import { NavigationProgress } from "@/components/site/navigation-progress";
 import { RefreshOnFocus } from "@/components/site/refresh-on-focus";
+import { WebMcpTools } from "@/components/site/webmcp-tools";
 import { WhatsAppButton } from "@/components/site/whatsapp-button";
 import { ContactSection } from "@/components/site/contact-section";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -33,6 +34,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         Skip to main content
       </a>
       <SiteHeader />
+      <WebMcpTools />
       <main id="main">{children}</main>
       <ContactSection />
       <SiteFooter />

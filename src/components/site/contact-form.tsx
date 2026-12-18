@@ -70,6 +70,12 @@ export function ContactForm({ services, turnstileSiteKey = null }: { services: {
   return (
     <form
       ref={formRef}
+      // WebMCP declarative tool: an in-browser AI agent may fill this in for the visitor; the visitor still presses Send.
+      {...{
+        toolname: "send_enquiry",
+        tooldescription:
+          "Send an enquiry to Shreeji Digital Agency (digital marketing, SEO, websites, apps). The team replies by email or phone, usually within one working day.",
+      }}
       onSubmit={(e) => {
         // Dispatch manually so React does not reset the fields when validation fails.
         e.preventDefault();
@@ -79,23 +85,23 @@ export function ContactForm({ services, turnstileSiteKey = null }: { services: {
       noValidate className="space-y-5" aria-describedby="contact-status">
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="First name" name="firstName" required error={first("firstName")}>
-          {(p) => <input {...fieldProps(p)} name="firstName" type="text" autoComplete="given-name" required className={input} />}
+          {(p) => <input {...fieldProps(p)} {...tp("Visitor's first name")} name="firstName" type="text" autoComplete="given-name" required className={input} />}
         </Field>
         <Field label="Last name" name="lastName" error={first("lastName")}>
           {(p) => <input {...fieldProps(p)} name="lastName" type="text" autoComplete="family-name" className={input} />}
         </Field>
         <Field label="Email address" name="email" required error={first("email")}>
-          {(p) => <input {...fieldProps(p)} name="email" type="email" autoComplete="email" required className={input} />}
+          {(p) => <input {...fieldProps(p)} {...tp("Email address the agency should reply to")} name="email" type="email" autoComplete="email" required className={input} />}
         </Field>
         <Field label="Phone number" name="phone" error={first("phone")}>
-          {(p) => <input {...fieldProps(p)} name="phone" type="tel" autoComplete="tel" className={input} />}
+          {(p) => <input {...fieldProps(p)} {...tp("Phone number with country code, optional")} name="phone" type="tel" autoComplete="tel" className={input} />}
         </Field>
         <Field label="Company" name="company" error={first("company")}>
           {(p) => <input {...fieldProps(p)} name="company" type="text" autoComplete="organization" className={input} />}
         </Field>
         <Field label="Service you are interested in" name="service" error={first("service")}>
           {(p) => (
-            <select key={defaultService} {...fieldProps(p)} name="service" defaultValue={defaultService} className={input}>
+            <select key={defaultService} {...fieldProps(p)} {...tp("The service the visitor is interested in; leave empty if unsure")} name="service" defaultValue={defaultService} className={input}>
               <option value="">Not sure yet</option>
               {services.map((s) => (
                 <option key={s.slug} value={s.title}>
@@ -107,13 +113,13 @@ export function ContactForm({ services, turnstileSiteKey = null }: { services: {
         </Field>
       </div>
       <Field label="How can we help?" name="message" required error={first("message")}>
-        {(p) => <textarea {...fieldProps(p)} name="message" rows={5} required className={`${input} resize-y`} />}
+        {(p) => <textarea {...fieldProps(p)} {...tp("What the visitor needs help with: goals, budget, timeline")} name="message" rows={5} required className={`${input} resize-y`} />}
       </Field>
 
       {/* Honeypot + timing + source (hidden from users and assistive tech) */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label htmlFor="f-website">Leave this field empty</label>
-        <input id="f-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+        <input id="f-website" name="website" type="text" tabIndex={-1} autoComplete="off" {...tp("Spam trap. Must always be left empty, never fill it in.")} />
       </div>
       <input type="hidden" name="t" value={startedAt} />
       <input type="hidden" name="source" value={source} />
@@ -142,6 +148,9 @@ export function ContactForm({ services, turnstileSiteKey = null }: { services: {
     </form>
   );
 }
+
+/** WebMCP `toolparamdescription` for a form field (ignored by browsers without WebMCP). */
+const tp = (text: string) => ({ toolparamdescription: text }) as Record<string, string>;
 
 function fieldProps(p: { id: string; describedBy?: string; invalid: boolean }) {
   return { id: p.id, "aria-describedby": p.describedBy, "aria-invalid": p.invalid || undefined };

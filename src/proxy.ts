@@ -22,11 +22,41 @@ async function getRules(): Promise<Map<string, Rule>> {
   return cache.rules;
 }
 
+/** Public HTML pages (not admin, API, MCP, files or Next internals). */
+const isSitePage = (p: string) => !/^\/(admin|api|mcp|media|brand|_next|\.well-known)(\/|$)/.test(p) && !/\.[a-z0-9]+$/i.test(p);
+
+/** Markdown for agents: `/page.md`, `/index.md`, or any page requested with `Accept: text/markdown`. */
+function markdownRewrite(request: NextRequest): NextResponse | null {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  const { pathname } = request.nextUrl;
+  let path: string | null = null;
+  if (/\.md$/i.test(pathname) && isSitePage(pathname.slice(0, -3) || "/")) path = pathname.slice(0, -3).replace(/^\/index$/i, "/") || "/";
+  else if (isSitePage(pathname) && /text\/markdown/i.test(request.headers.get("accept") ?? "")) path = pathname;
+  if (path === null) return null;
+  const url = request.nextUrl.clone();
+  url.pathname = `/api/agent-markdown${path === "/" ? "" : path}`;
+  url.search = "";
+  return NextResponse.rewrite(url);
+}
+
+/** RFC 8288 Link header: where agents find the Markdown copy of this page, llms.txt and the MCP server card. */
+function agentLinks(pathname: string): string {
+  const md = pathname === "/" ? "/index.md" : `${pathname.replace(/\/+$/, "")}.md`;
+  return [
+    `<${md}>; rel="alternate"; type="text/markdown"`,
+    `</llms.txt>; rel="describedby"; type="text/markdown"`,
+    `</.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"`,
+  ].join(", ");
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   // Health probes must not depend on (or add to) the redirect-table query below.
   if (pathname === "/api/health") return NextResponse.next();
+
+  const md = markdownRewrite(request);
+  if (md) return md;
 
   if (pathname.startsWith("/admin")) {
     // Optimistic gate only. Real authorisation happens server-side in every page and action.
@@ -51,7 +81,9 @@ export async function proxy(request: NextRequest) {
     void db.redirect.update({ where: { id: rule.id }, data: { hits: { increment: 1 } } }).catch(() => {});
     return NextResponse.redirect(target, rule.status as 301 | 302 | 307 | 308);
   }
-  return NextResponse.next();
+  const res = NextResponse.next();
+  if (isSitePage(pathname)) res.headers.set("Link", agentLinks(pathname));
+  return res;
 }
 
 export const config = {
