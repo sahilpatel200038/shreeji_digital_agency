@@ -64,7 +64,7 @@ export async function ServiceEditor({ service }: { service: ServiceFull | null }
           <Card title="Details">
             <div className="space-y-4">
               <TextArea label="Benefits" name="benefits" defaultValue={pairs(service?.benefits, "title", "text")} rows={5} hint="One per line, formatted: Title | Description" />
-              <TextArea label="What is included" name="included" defaultValue={((service?.included as string[] | null) ?? []).join("\n")} rows={5} hint="One item per line." />
+              <TextArea label="What is included" name="included" defaultValue={((service?.included as string[] | null) ?? []).join("\n")} rows={5} hint="One item per line. Shown as a table: write Deliverable: details (e.g. Keyword research: 50 to 100 target keywords mapped to pages) and the part after the colon fills the Details column." />
               <TextArea label="Process steps" name="process" defaultValue={pairs(service?.process, "title", "text")} rows={5} hint="One per line, formatted: Step title | Description" />
               <TextArea label="FAQs about this service" name="faqs" defaultValue={faqRows.map((f) => `${f.question} | ${f.answer}`).join("\n")} rows={5} hint="One per line, formatted: Question | Answer. Shown on this service's page (and as FAQ structured data). Site-wide FAQs are under FAQs." />
 

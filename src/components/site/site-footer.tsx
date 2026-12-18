@@ -11,7 +11,7 @@ import { linkTitle } from "@/lib/link-title";
 function FooterLinks({ title, links, twoColumns, className }: { title: string; links: { label: string; href: string; openInNewTab?: boolean }[]; twoColumns?: boolean; className?: string }) {
   return (
     <div className={className}>
-      <h2 className="mb-4 text-sm font-bold tracking-[0.14em] !text-gold-300 uppercase">{title}</h2>
+      <p className="mb-4 text-sm font-bold tracking-[0.14em] !text-gold-300 uppercase">{title}</p>
       <ul className={twoColumns ? "grid gap-x-8 gap-y-2.5 sm:grid-cols-2" : "space-y-2.5"}>
         {links.map((l) => (
           <li key={`${l.href}-${l.label}`}>
@@ -104,7 +104,7 @@ export async function SiteFooter() {
 
             {footer.showContact && (
             <div>
-              <h2 className="mb-4 text-sm font-bold tracking-[0.14em] !text-gold-300 uppercase">{footer.contactHeading}</h2>
+              <p className="mb-4 text-sm font-bold tracking-[0.14em] !text-gold-300 uppercase">{footer.contactHeading}</p>
               <address className="space-y-3 text-white/80 not-italic">
                 <p className="flex gap-3">
                   <Icon name="map-pin" size={20} className="mt-1 shrink-0 text-bronze-300" />

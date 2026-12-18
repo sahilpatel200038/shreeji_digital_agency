@@ -30,10 +30,32 @@ export function organizationSchema(s: SiteSettings, logoMediaId?: number | null)
       addressLocality: s.contact.locality,
       addressRegion: s.contact.region,
       addressCountry: s.contact.country,
+      ...(s.contact.postalCode ? { postalCode: s.contact.postalCode } : {}),
     },
-    areaServed: [s.contact.locality, "India"],
+    ...(s.contact.latitude && s.contact.longitude
+      ? { geo: { "@type": "GeoCoordinates", latitude: Number(s.contact.latitude), longitude: Number(s.contact.longitude) } }
+      : {}),
+    ...(s.contact.mapsUrl ? { hasMap: s.contact.mapsUrl } : {}),
+    ...(s.contact.openingHours ? { openingHoursSpecification: openingHoursSpec(s.contact.openingHours) } : {}),
+    ...(s.contact.priceRange ? { priceRange: s.contact.priceRange } : {}),
+    areaServed: [s.contact.locality, "Ahmedabad", "Gujarat", "India"].filter((v, i, a) => v && a.indexOf(v) === i),
     sameAs: sameAs(s),
   };
+}
+
+const DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] as const;
+const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+/** "Mo-Sa 10:00-19:00, Su 10:00-14:00" → schema.org OpeningHoursSpecification list. */
+export function openingHoursSpec(value: string): Json[] {
+  return value.split(",").flatMap((range) => {
+    const m = /^\s*(Mo|Tu|We|Th|Fr|Sa|Su)(?:-(Mo|Tu|We|Th|Fr|Sa|Su))?\s+(\d{2}:\d{2})-(\d{2}:\d{2})\s*$/.exec(range);
+    if (!m) return [];
+    const from = DAYS.indexOf(m[1] as (typeof DAYS)[number]);
+    const to = m[2] ? DAYS.indexOf(m[2] as (typeof DAYS)[number]) : from;
+    const days = DAY_NAMES.slice(from, to >= from ? to + 1 : from + 1);
+    return [{ "@type": "OpeningHoursSpecification", dayOfWeek: days.map((d) => `https://schema.org/${d}`), opens: m[3], closes: m[4] }];
+  });
 }
 
 export function websiteSchema(s: SiteSettings): Json {
@@ -93,7 +115,8 @@ export function blogPostingSchema(args: {
   imageMediaId?: number | null;
   datePublished: Date | null;
   dateModified: Date;
-  authorName: string;
+  /** A real, named person (with their team role), or null to credit the agency itself. */
+  author: { name: string; jobTitle?: string; imageMediaId?: number | null } | null;
   s: SiteSettings;
 }): Json {
   return {
@@ -105,7 +128,16 @@ export function blogPostingSchema(args: {
     ...(args.imageMediaId ? { image: absoluteUrl(`/media/${args.imageMediaId}`) } : {}),
     datePublished: args.datePublished?.toISOString(),
     dateModified: args.dateModified.toISOString(),
-    author: { "@type": "Person", name: args.authorName },
+    author: args.author
+      ? {
+          "@type": "Person",
+          name: args.author.name,
+          ...(args.author.jobTitle ? { jobTitle: args.author.jobTitle } : {}),
+          ...(args.author.imageMediaId ? { image: absoluteUrl(`/media/${args.author.imageMediaId}`) } : {}),
+          url: absoluteUrl("/about"),
+          worksFor: { "@id": absoluteUrl("/#organization") },
+        }
+      : { "@id": absoluteUrl("/#organization") },
     publisher: { "@id": absoluteUrl("/#organization") },
     inLanguage: "en-IN",
   };

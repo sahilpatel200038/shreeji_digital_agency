@@ -28,6 +28,18 @@ export const contactSchema = z.object({
   country: text(2, "IN"),
   mapsUrl: optionalUrl,
   hours: text(200, ""),
+  /** Local SEO (structured data only). */
+  postalCode: z.string().trim().max(12).default("").refine((v) => v === "" || /^[\w -]{3,12}$/.test(v), "Enter a postal code, e.g. 382350"),
+  latitude: z.string().trim().max(20).default("").refine((v) => v === "" || (/^-?\d{1,2}(\.\d+)?$/.test(v) && Math.abs(Number(v)) <= 90), "A number between -90 and 90, e.g. 23.0418"),
+  longitude: z.string().trim().max(20).default("").refine((v) => v === "" || (/^-?\d{1,3}(\.\d+)?$/.test(v) && Math.abs(Number(v)) <= 180), "A number between -180 and 180, e.g. 72.6633"),
+  /** schema.org openingHours, e.g. "Mo-Sa 10:00-19:00". Several ranges separated by commas. */
+  openingHours: z
+    .string()
+    .trim()
+    .max(200)
+    .default("")
+    .refine((v) => v === "" || v.split(",").every((r) => /^\s*(Mo|Tu|We|Th|Fr|Sa|Su)(-(Mo|Tu|We|Th|Fr|Sa|Su))?\s+\d{2}:\d{2}-\d{2}:\d{2}\s*$/.test(r)), "Use the form Mo-Sa 10:00-19:00 (commas between ranges)"),
+  priceRange: z.string().trim().max(30).default(""),
   sectionEyebrow: text(60, "Contact us"),
   intro: text(400, "Tell us about your business and what you want to achieve. We will reply to arrange a free 30-minute consultation. No commitment required."),
   formTitle: text(80, "Send Us an Enquiry"),
@@ -61,6 +73,12 @@ export const socialSchema = z.object({
   linkedin: optionalUrl,
   youtube: optionalUrl,
   x: optionalUrl,
+  /** Profiles used only as sameAs in structured data (not shown in the footer). */
+  googleBusiness: optionalUrl,
+  justdial: optionalUrl,
+  sulekha: optionalUrl,
+  clutch: optionalUrl,
+  otherProfile: optionalUrl,
 });
 
 const titleText = z.object({ title: z.string().trim().max(80), text: z.string().trim().max(300) });

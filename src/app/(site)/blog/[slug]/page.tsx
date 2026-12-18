@@ -51,7 +51,14 @@ export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
   const post = await getPostBySlug(slug);
   if (!post) notFound();
-  const [settings, related] = await Promise.all([getSettings(), getRelatedPosts(post.id, post.categoryId, 6)]);
+  const [settings, related, team] = await Promise.all([
+    getSettings(),
+    getRelatedPosts(post.id, post.categoryId, 6),
+    db.teamMember.findMany({ where: { status: "PUBLISHED" }, select: { name: true, role: true, title: true, photoId: true } }),
+  ]);
+  // Credit a real person only when the post's author is on the published team (Admin > Team); otherwise the agency.
+  const member = team.find((m) => m.name.trim().toLowerCase() === post.author.name.trim().toLowerCase());
+  const author = member ? { name: member.name, jobTitle: member.title || member.role, imageMediaId: member.photoId } : null;
   const blogBanner = post.featuredMedia ? null : await getBannerMedia(settings.banners.blog);
   const path = `/blog/${post.slug}`;
   const faqBlocks = post.blocksParsed.flatMap((b) => (b.type === "faq" ? b.items : []));
@@ -67,7 +74,7 @@ export default async function BlogPostPage({ params }: Props) {
             imageMediaId: post.featuredMediaId,
             datePublished: post.publishedAt,
             dateModified: post.updatedAt,
-            authorName: post.author.name,
+            author,
             s: settings,
           })}
         />
@@ -85,8 +92,7 @@ export default async function BlogPostPage({ params }: Props) {
         image={resolveBanner("blog", post.featuredMedia ?? blogBanner, post.title)}
       >
         <p className="text-sm text-white/70">
-          {/* By {post.author.name} */}
-          By Shreeji Digital Expert
+          By {author ? `${author.name}, ${author.jobTitle}` : "Shreeji Digital Expert"}
           {post.publishedAt && (
             <>
               {" · "}

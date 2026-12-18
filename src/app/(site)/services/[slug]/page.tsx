@@ -124,14 +124,37 @@ export default async function ServiceDetailPage({ params }: Props) {
         <Section tone="white" labelledBy="included-title">
           <div className="grid items-start gap-10 lg:grid-cols-[1fr_1.2fr]">
             <SectionHeading id="included-title" eyebrow={o.includedEyebrow} title={o.includedTitle} text={o.includedText || undefined} />
-            <Stagger className="grid gap-3 sm:grid-cols-2">
-              {service.included.map((item) => (
-                <StaggerItem key={item} className="flex items-start gap-3 rounded-[var(--radius-field)] border border-line bg-paper p-4">
-                  <Icon name="check" size={20} className="mt-0.5 shrink-0 text-bronze-600" />
-                  <span className="font-medium">{item}</span>
-                </StaggerItem>
-              ))}
-            </Stagger>
+            {/* A real table: answer engines and AI Overviews lift tables far more readily than loose cards. */}
+            <Reveal>
+              <table className="w-full overflow-hidden rounded-[var(--radius-field)] border border-line bg-paper text-left">
+                <caption className="sr-only">{`What is included in ${service.title}`}</caption>
+                <thead className="bg-forest-50 text-sm text-forest-900">
+                  <tr>
+                    <th scope="col" className="px-4 py-3 font-bold">Deliverable</th>
+                    <th scope="col" className="px-4 py-3 font-bold">Details</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {service.included.map((item) => {
+                    // "Visual language: colour, type, imagery" → deliverable + details.
+                    const at = item.indexOf(":");
+                    const name = at > 0 ? item.slice(0, at).trim() : item;
+                    const detail = at > 0 ? item.slice(at + 1).trim() : "Included";
+                    return (
+                      <tr key={item} className="align-top">
+                        <th scope="row" className="px-4 py-3 font-semibold text-forest-900">
+                          <span className="flex items-start gap-2">
+                            <Icon name="check" size={18} className="mt-0.5 shrink-0 text-bronze-600" />
+                            {name}
+                          </span>
+                        </th>
+                        <td className="px-4 py-3 text-muted">{detail}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </Reveal>
           </div>
         </Section>
       )}

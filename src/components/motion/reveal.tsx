@@ -58,14 +58,16 @@ export function StaggerItem({ children, className }: { children: ReactNode; clas
   );
 }
 
-/** Hero headline: words slide up from a mask on mount. Text is in the DOM from the first paint. */
+/**
+ * Hero headline: words slide up from a mask on mount. The words themselves are the text (no second hidden copy),
+ * so search engines and screen readers read the heading exactly once.
+ */
 export function HeroText({ text, className }: { text: string; className?: string }) {
   const words = text.split(" ");
   return (
     <span className={className}>
-      <span className="sr-only">{text}</span>
       {words.map((w, i) => (
-        <span key={i} className="inline-block overflow-hidden align-bottom" aria-hidden="true">
+        <span key={i} className="inline-block overflow-hidden align-bottom">
           <motion.span
             className="inline-block"
             initial={{ y: "105%" }}

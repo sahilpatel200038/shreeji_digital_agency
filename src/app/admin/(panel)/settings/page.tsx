@@ -52,6 +52,11 @@ export default async function SettingsPage() {
             <TextInput label="Country code" name="country" defaultValue={s.contact.country} maxLength={2} hint="Two letters, e.g. IN" />
             <TextInput label="Google Maps link" name="mapsUrl" defaultValue={s.contact.mapsUrl} placeholder="https://maps.google.com/…" />
             <TextInput label="Opening hours (optional)" name="hours" defaultValue={s.contact.hours} maxLength={200} />
+            <TextInput label="Postal code (PIN)" name="postalCode" defaultValue={s.contact.postalCode} maxLength={12} placeholder="382350" hint="For Google: local search and AI answers." />
+            <TextInput label="Price range" name="priceRange" defaultValue={s.contact.priceRange} maxLength={30} placeholder="₹₹" hint="Shown to search engines only, e.g. ₹₹ or ₹15,000–₹1,50,000." />
+            <TextInput label="Latitude" name="latitude" defaultValue={s.contact.latitude} maxLength={20} placeholder="23.04…" hint="In Google Maps, right-click your office pin; the first number." />
+            <TextInput label="Longitude" name="longitude" defaultValue={s.contact.longitude} maxLength={20} placeholder="72.66…" hint="The second number from the same right-click." />
+            <TextInput label="Opening hours for search engines" name="openingHours" defaultValue={s.contact.openingHours} maxLength={200} placeholder="Mo-Sa 10:00-19:00" hint="Days Mo Tu We Th Fr Sa Su, 24-hour times. Several ranges: Mo-Fr 10:00-19:00, Sa 10:00-14:00" className="md:col-span-2" />
             <TextInput label="WhatsApp number" name="whatsapp" defaultValue={s.contact.whatsapp} maxLength={24} placeholder="+91 98765 43210" hint="Include the country code. Leave empty to use the Phone above for WhatsApp." />
             <TextInput label="WhatsApp default message" name="whatsappMessage" defaultValue={s.contact.whatsappMessage} maxLength={300} hint="Pre-filled in the visitor's chat." />
             <TextInput label="Contact section label" name="sectionEyebrow" defaultValue={s.contact.sectionEyebrow} maxLength={60} />
@@ -67,6 +72,11 @@ export default async function SettingsPage() {
             <TextInput label="LinkedIn" name="linkedin" defaultValue={s.social.linkedin} />
             <TextInput label="YouTube" name="youtube" defaultValue={s.social.youtube} />
             <TextInput label="X (Twitter)" name="x" defaultValue={s.social.x} />
+            <TextInput label="Google Business Profile" name="googleBusiness" defaultValue={s.social.googleBusiness} hint="Your profile link (Share → Copy link in Google Maps). Not shown in the footer." />
+            <TextInput label="Justdial" name="justdial" defaultValue={s.social.justdial} hint="Not shown in the footer." />
+            <TextInput label="Sulekha" name="sulekha" defaultValue={s.social.sulekha} hint="Not shown in the footer." />
+            <TextInput label="Clutch" name="clutch" defaultValue={s.social.clutch} hint="Not shown in the footer." />
+            <TextInput label="Other directory profile" name="otherProfile" defaultValue={s.social.otherProfile} hint="Any other listing of the business. Not shown in the footer." />
           </div>
         </Group>
 
