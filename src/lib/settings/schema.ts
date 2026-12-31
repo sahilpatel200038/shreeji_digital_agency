@@ -302,7 +302,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
   productSchema.parse({
     name: "GlobalVendix Connect",
     menuLine: "WhatsApp marketing, chatbot & AI agent",
-    subtitle: "Official WhatsApp Business Platform (Cloud API)",
+    subtitle: "Official WhatsApp Business Platform",
     tag: "WhatsApp",
     description: "Send WhatsApp campaigns, build chatbots and let an AI agent answer customers, all from one dashboard.",
     features: ["Bulk campaigns with approved templates", "Visual chatbot builder and AI agent with human handover", "Shared inbox with delivered and read tracking"],

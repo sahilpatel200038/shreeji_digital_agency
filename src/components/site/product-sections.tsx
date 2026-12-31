@@ -68,7 +68,7 @@ function FeatureText({ text }: { text: string }) {
 
 const visitTitle = (p: Product) => `Visit ${p.name} (opens in a new tab)`;
 
-function ProductCard({ product }: { product: ShownProduct }) {
+function ProductCard({ product, reserveNote }: { product: ShownProduct; reserveNote: boolean }) {
   const dark = product.theme === "dark";
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-sm">
@@ -111,7 +111,8 @@ function ProductCard({ product }: { product: ShownProduct }) {
               </ButtonLink>
             )}
           </div>
-          {product.buttonsNote && <p className="text-sm text-muted">{product.buttonsNote}</p>}
+          {/* An empty line of the same height keeps the price rows of side-by-side cards level. */}
+          {product.buttonsNote ? <p className="text-sm text-muted">{product.buttonsNote}</p> : reserveNote && <p aria-hidden="true" className="hidden text-sm md:block">&nbsp;</p>}
         </div>
       </div>
     </article>
@@ -128,7 +129,7 @@ export async function ProductsHomeSection() {
       <Stagger className={cn("grid gap-6 md:gap-8", items.length > 1 && "md:grid-cols-2")}>
         {items.map((p) => (
           <StaggerItem key={p.name}>
-            <ProductCard product={p} />
+            <ProductCard product={p} reserveNote={items.some((i) => i.buttonsNote)} />
           </StaggerItem>
         ))}
       </Stagger>
