@@ -273,7 +273,7 @@ export const productSchema = z.object({
   priceNote: z.string().trim().max(60).default(""),
   /** The product's own website; every main button opens it in a new tab. */
   url: httpsUrl,
-  buttonLabel: z.string().trim().max(30).default("Visit website"),
+  buttonLabel: z.string().trim().max(30).default("Visit our product"),
   /** Optional second button (e.g. a free check or demo page on the product site). */
   secondLabel: z.string().trim().max(30).default(""),
   secondUrl: httpsUrl,
@@ -309,7 +309,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     url: "https://globalvendix.com/",
     logoSrc: "/images/products/globalvendix-mark.webp",
     wideLogoSrc: "/images/products/globalvendix-logo.webp",
-    buttonLabel: "Visit website",
+    buttonLabel: "Visit our product",
     theme: "green",
     bandServices: ["whatsapp-marketing"],
     bandTitle: "We run your WhatsApp marketing on GlobalVendix Connect",
@@ -328,7 +328,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     url: "https://growvyaparai.com/",
     logoSrc: "/images/products/growvyapar-mark.webp",
     wideLogoSrc: "/images/products/growvyapar-logo.webp",
-    buttonLabel: "Visit website",
+    buttonLabel: "Visit our product",
     secondLabel: "Free profile score",
     secondUrl: "https://growvyaparai.com/free-check",
     theme: "dark",

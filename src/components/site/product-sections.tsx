@@ -80,25 +80,24 @@ function ProductCard({ product }: { product: ShownProduct }) {
             ))}
           </ul>
         )}
-        <div className="mt-auto flex flex-wrap items-end justify-between gap-4 border-t border-dashed border-line pt-5">
-          {product.priceLabel ? (
+        {/* Same layout on every card: price, then the buttons in one row (main button first). */}
+        <div className="mt-auto space-y-4 border-t border-dashed border-line pt-5">
+          {product.priceLabel && (
             <p>
               <span className="block font-display text-2xl font-extrabold text-forest-900">{product.priceLabel}</span>
               {product.priceNote && <span className="text-xs text-muted">{product.priceNote}</span>}
             </p>
-          ) : (
-            <span />
           )}
           <div className="flex flex-wrap gap-2">
+            <a href={product.url} target="_blank" rel="noopener" title={visitTitle(product)} className="group/btn inline-flex min-h-10 items-center justify-center gap-2 rounded-[var(--radius-field)] bg-forest-900 px-4 text-sm font-semibold whitespace-nowrap text-white transition hover:-translate-y-0.5 hover:bg-forest-800">
+              {product.buttonLabel || "Visit our product"}
+              <Icon name="arrow-up-right" size={16} />
+            </a>
             {product.secondLabel && product.secondUrl && (
               <ButtonLink href={product.secondUrl} external variant="outline" size="sm">
                 {product.secondLabel}
               </ButtonLink>
             )}
-            <a href={product.url} target="_blank" rel="noopener" title={visitTitle(product)} className="group/btn inline-flex min-h-10 items-center justify-center gap-2 rounded-[var(--radius-field)] bg-forest-900 px-4 text-sm font-semibold whitespace-nowrap text-white transition hover:-translate-y-0.5 hover:bg-forest-800">
-              {product.buttonLabel || "Visit website"}
-              <Icon name="arrow-up-right" size={16} />
-            </a>
           </div>
         </div>
       </div>
@@ -155,7 +154,7 @@ export async function ServiceProducts({ slug }: { slug: string }) {
                   )}
                   <div className="mt-7 flex flex-wrap gap-3">
                     <ButtonLink href={p.url} external variant="accent">
-                      {p.buttonLabel || "Visit website"}
+                      {p.buttonLabel || "Visit our product"}
                       <Icon name="arrow-up-right" size={18} />
                     </ButtonLink>
                     {p.secondLabel && p.secondUrl && (
@@ -206,7 +205,7 @@ export async function ServiceProducts({ slug }: { slug: string }) {
                   <span className="block text-[15px] text-muted">{p.description}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-semibold text-forest-900 group-hover:text-bronze-700">
-                  {p.buttonLabel || "Visit website"}
+                  {p.buttonLabel || "Visit our product"}
                   <Icon name="arrow-up-right" size={18} />
                 </span>
               </a>

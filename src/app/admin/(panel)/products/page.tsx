@@ -97,7 +97,7 @@ export default async function ProductsAdmin() {
                   <TextArea label="Key points (one per line, up to 4)" name={k("features")} defaultValue={p?.features.join("\n")} rows={4} className="md:col-span-2" />
                   <TextInput label="Price" name={k("priceLabel")} defaultValue={p?.priceLabel} maxLength={24} hint="e.g. ₹1,500. Empty hides the price." />
                   <TextInput label="Price note" name={k("priceNote")} defaultValue={p?.priceNote} maxLength={60} hint="e.g. per month" />
-                  <TextInput label="Main button text" name={k("buttonLabel")} defaultValue={p?.buttonLabel ?? "Visit website"} maxLength={30} />
+                  <TextInput label="Main button text" name={k("buttonLabel")} defaultValue={p?.buttonLabel ?? "Visit our product"} maxLength={30} />
                   <span className="hidden md:block" />
                   <TextInput label="Second button text (optional)" name={k("secondLabel")} defaultValue={p?.secondLabel} maxLength={30} />
                   <TextInput label="Second button link" name={k("secondUrl")} defaultValue={p?.secondUrl} maxLength={300} placeholder="https://…" />

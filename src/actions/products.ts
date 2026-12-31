@@ -44,7 +44,7 @@ export async function saveProducts(_prev: unknown, fd: FormData): Promise<Action
           .filter(Boolean),
         priceLabel: str(fd, k("priceLabel")),
         priceNote: str(fd, k("priceNote")),
-        buttonLabel: str(fd, k("buttonLabel")) || "Visit website",
+        buttonLabel: str(fd, k("buttonLabel")) || "Visit our product",
         secondLabel: str(fd, k("secondLabel")),
         secondUrl: str(fd, k("secondUrl")),
         logoMediaId: Number.isInteger(logo) && logo > 0 ? logo : null,
