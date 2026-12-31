@@ -330,7 +330,6 @@ export const DEFAULT_PRODUCTS: Product[] = [
       "Review QR standee and low-rating alerts",
       "AI ready score and report [new]",
       "Questions and answers in Google and AI search [new]",
-      "AI Pack add-on from ₹299 a month [new]",
     ],
     priceLabel: "₹99",
     priceNote: "trial month, then from ₹999 a month",
