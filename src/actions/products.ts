@@ -29,6 +29,7 @@ export async function saveProducts(_prev: unknown, fd: FormData): Promise<Action
       if (!name) errors[k("name")] = ["Enter the product name, or clear its website link to remove it"];
       if (!url) errors[k("url")] = ["Enter the product's website (https://…)"];
       const logo = Number(fd.get(k("logoMediaId")));
+      const wide = Number(fd.get(k("wideLogoMediaId")));
       items.push({
         _slot: i,
         name,
@@ -47,6 +48,10 @@ export async function saveProducts(_prev: unknown, fd: FormData): Promise<Action
         secondLabel: str(fd, k("secondLabel")),
         secondUrl: str(fd, k("secondUrl")),
         logoMediaId: Number.isInteger(logo) && logo > 0 ? logo : null,
+        wideLogoMediaId: Number.isInteger(wide) && wide > 0 ? wide : null,
+        // Built-in logos stay unless "use the built-in logo" is unticked.
+        logoSrc: on(fd, k("keepLogoSrc")) ? str(fd, k("logoSrc")) : "",
+        wideLogoSrc: on(fd, k("keepWideLogoSrc")) ? str(fd, k("wideLogoSrc")) : "",
         theme: str(fd, k("theme")) === "dark" ? "dark" : "green",
         bandServices: fd.getAll(k("bandServices")).map(String),
         cardServices: fd.getAll(k("cardServices")).map(String),
@@ -55,7 +60,7 @@ export async function saveProducts(_prev: unknown, fd: FormData): Promise<Action
       });
     }
 
-    const logoIds = items.map((p) => p.logoMediaId).filter((v): v is number => typeof v === "number");
+    const logoIds = items.flatMap((p) => [p.logoMediaId, p.wideLogoMediaId]).filter((v): v is number => typeof v === "number");
     if (logoIds.length > 0) {
       const found = await db.media.count({ where: { id: { in: logoIds }, mimeType: { startsWith: "image/" } } });
       if (found !== new Set(logoIds).size) throw new AppError("Choose product logos from the media library.");

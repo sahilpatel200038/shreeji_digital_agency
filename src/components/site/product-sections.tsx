@@ -13,16 +13,22 @@ import { cn } from "@/lib/utils";
  * own website in a new tab.
  */
 
-export type ShownProduct = Product & { logo: string | null };
+export type ShownProduct = Product & { logo: string | null; wideLogo: string | null };
+
+async function mediaUrl(id: number | null) {
+  const m = await getBannerMedia(id).catch(() => null);
+  return m ? `/media/${m.id}?v=${m.checksum.slice(0, 8)}` : null;
+}
 
 /** Published products with their logo URLs resolved. */
 export async function getShownProducts(): Promise<{ settings: Awaited<ReturnType<typeof getSettings>>["products"]; items: ShownProduct[] }> {
   const { products } = await getSettings();
   const items = await Promise.all(
-    liveProducts(products).map(async (p) => {
-      const m = await getBannerMedia(p.logoMediaId).catch(() => null);
-      return { ...p, logo: m ? `/media/${m.id}?v=${m.checksum.slice(0, 8)}` : null };
-    }),
+    liveProducts(products).map(async (p) => ({
+      ...p,
+      logo: (await mediaUrl(p.logoMediaId)) ?? (p.logoSrc || null),
+      wideLogo: (await mediaUrl(p.wideLogoMediaId)) ?? (p.wideLogoSrc || null),
+    })),
   );
   return { settings: products, items };
 }
@@ -160,13 +166,20 @@ export async function ServiceProducts({ slug }: { slug: string }) {
                   </div>
                 </div>
                 <div className="rounded-[var(--radius-card)] bg-white p-6 text-forest-900 shadow-[var(--shadow-lift)]">
-                  <div className="flex items-center gap-4">
-                    <ProductLogo product={p} size={60} className="border border-line" />
+                  {p.wideLogo ? (
                     <div>
-                      <p className="font-display text-xl font-extrabold">{p.name}</p>
-                      {p.subtitle && <p className="text-sm text-muted">{p.subtitle}</p>}
+                      <Image src={p.wideLogo} alt={`${p.name} logo`} width={320} height={140} className="mx-auto h-28 w-auto max-w-full object-contain" />
+                      {p.subtitle && <p className="mt-3 text-center text-sm text-muted">{p.subtitle}</p>}
                     </div>
-                  </div>
+                  ) : (
+                    <div className="flex items-center gap-4">
+                      <ProductLogo product={p} size={60} className="border border-line" />
+                      <div>
+                        <p className="font-display text-xl font-extrabold">{p.name}</p>
+                        {p.subtitle && <p className="text-sm text-muted">{p.subtitle}</p>}
+                      </div>
+                    </div>
+                  )}
                   {p.priceLabel && (
                     <p className="mt-5 border-t border-dashed border-line pt-4">
                       <span className="font-display text-2xl font-extrabold">{p.priceLabel}</span>

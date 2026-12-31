@@ -10,6 +10,25 @@ import { lockKey } from "@/lib/lock-keys";
 
 export const dynamic = "force-dynamic";
 
+/** Media-library picker, plus the logo file that ships with the site (kept unless unticked). */
+function LogoField({ label, mediaName, mediaId, srcName, keepName, src, hint }: { label: string; mediaName: string; mediaId: number | null; srcName: string; keepName: string; src: string; hint: string }) {
+  return (
+    <div className="space-y-3">
+      <MediaPicker name={mediaName} label={label} defaultId={mediaId} hint={hint} />
+      {src && (
+        <div className="flex items-center gap-3 rounded-[var(--radius-field)] border border-line bg-paper p-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={src} alt="" className="h-12 w-auto max-w-32 rounded bg-white object-contain" />
+          <div className="text-sm">
+            <input type="hidden" name={srcName} value={src} />
+            <CheckboxField label="Use the built-in logo" name={keepName} defaultChecked />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default async function ProductsAdmin() {
   await requirePagePermission("settings:write");
   const [{ products }, services] = await Promise.all([getSettings(), getPublishedServices().catch(() => [])]);
@@ -62,9 +81,6 @@ export default async function ProductsAdmin() {
                 <div className="grid gap-4 md:grid-cols-2">
                   <TextInput label="Name" name={k("name")} defaultValue={p?.name} maxLength={60} />
                   <TextInput label="Website" name={k("url")} defaultValue={p?.url} maxLength={300} placeholder="https://…" hint="Every button and link opens this in a new tab." />
-                  <div className="md:row-span-2">
-                    <MediaPicker name={k("logoMediaId")} label="Logo" defaultId={p?.logoMediaId ?? null} hint="Square works best. Empty = the product's initials." />
-                  </div>
                   <TextInput label="Header menu line" name={k("menuLine")} defaultValue={p?.menuLine} maxLength={80} hint="Short line under the name in the Products menu." />
                   <SelectField
                     label="Card colour"
@@ -85,6 +101,27 @@ export default async function ProductsAdmin() {
                   <span className="hidden md:block" />
                   <TextInput label="Second button text (optional)" name={k("secondLabel")} defaultValue={p?.secondLabel} maxLength={30} />
                   <TextInput label="Second button link" name={k("secondUrl")} defaultValue={p?.secondUrl} maxLength={300} placeholder="https://…" />
+                </div>
+                <h3 className="t-h3 mt-6 mb-3 !text-lg">Logos</h3>
+                <div className="grid gap-6 md:grid-cols-2">
+                  <LogoField
+                    label="Square logo (menu, cards)"
+                    mediaName={k("logoMediaId")}
+                    mediaId={p?.logoMediaId ?? null}
+                    srcName={k("logoSrc")}
+                    keepName={k("keepLogoSrc")}
+                    src={p?.logoSrc ?? ""}
+                    hint="Square works best. A logo picked here replaces the built-in one. No logo = the product's initials."
+                  />
+                  <LogoField
+                    label="Wide logo with the name (service page band)"
+                    mediaName={k("wideLogoMediaId")}
+                    mediaId={p?.wideLogoMediaId ?? null}
+                    srcName={k("wideLogoSrc")}
+                    keepName={k("keepWideLogoSrc")}
+                    src={p?.wideLogoSrc ?? ""}
+                    hint="A logo picked here replaces the built-in one. No logo = the square logo and the name."
+                  />
                 </div>
                 <h3 className="t-h3 mt-6 mb-3 !text-lg">On service pages</h3>
                 <div className="grid gap-4 md:grid-cols-2">

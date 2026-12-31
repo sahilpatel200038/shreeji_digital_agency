@@ -249,6 +249,13 @@ const httpsUrl = z
   .default("")
   .refine((v) => v === "" || /^https:\/\/[^\s]+$/i.test(v), "Must be an https:// link");
 
+const bundledImage = z
+  .string()
+  .trim()
+  .max(200)
+  .default("")
+  .refine((v) => v === "" || /^\/images\/[\w./-]+\.(png|webp|jpe?g|svg)$/i.test(v), "Must be a file under /images/");
+
 const slugList = z.array(z.string().trim().min(1).max(190)).max(30).default([]);
 
 export const productSchema = z.object({
@@ -270,7 +277,13 @@ export const productSchema = z.object({
   /** Optional second button (e.g. a free check or demo page on the product site). */
   secondLabel: z.string().trim().max(30).default(""),
   secondUrl: httpsUrl,
+  /** Square logo from the media library; overrides the built-in one. */
   logoMediaId: z.number().int().positive().nullable().default(null),
+  /** Wide logo (with the name) from the media library; overrides the built-in one. Shown on service page bands. */
+  wideLogoMediaId: z.number().int().positive().nullable().default(null),
+  /** Built-in logo files shipped with the site (public/images/products). Empty = none. */
+  logoSrc: bundledImage,
+  wideLogoSrc: bundledImage,
   /** Card header colour. */
   theme: z.enum(["green", "dark"]).default("green"),
   /** Service pages that show the large "Powered by our own tool" band for this product. */
@@ -294,6 +307,8 @@ export const DEFAULT_PRODUCTS: Product[] = [
     priceLabel: "₹1,500",
     priceNote: "per month, free setup on the yearly plan",
     url: "https://globalvendix.com/",
+    logoSrc: "/images/products/globalvendix-mark.webp",
+    wideLogoSrc: "/images/products/globalvendix-logo.webp",
     buttonLabel: "Visit website",
     theme: "green",
     bandServices: ["whatsapp-marketing"],
@@ -311,6 +326,8 @@ export const DEFAULT_PRODUCTS: Product[] = [
     priceLabel: "₹99",
     priceNote: "trial month, then from ₹999 a month",
     url: "https://growvyaparai.com/",
+    logoSrc: "/images/products/growvyapar-mark.webp",
+    wideLogoSrc: "/images/products/growvyapar-logo.webp",
     buttonLabel: "Visit website",
     secondLabel: "Free profile score",
     secondUrl: "https://growvyaparai.com/free-check",
