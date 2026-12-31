@@ -239,6 +239,109 @@ export const footerSchema = z.object({
   bottomLine: text(120, "Strategy · Story · Scale"),
 });
 
+/** Max product slots on Admin > Products. */
+export const MAX_PRODUCTS = 4;
+
+const httpsUrl = z
+  .string()
+  .trim()
+  .max(300)
+  .default("")
+  .refine((v) => v === "" || /^https:\/\/[^\s]+$/i.test(v), "Must be an https:// link");
+
+const slugList = z.array(z.string().trim().min(1).max(190)).max(30).default([]);
+
+export const productSchema = z.object({
+  name: z.string().trim().max(60).default(""),
+  /** Short line under the name in the header menu, e.g. "WhatsApp marketing, chatbot & AI agent". */
+  menuLine: z.string().trim().max(80).default(""),
+  /** Line under the name on the card, e.g. "Official WhatsApp Business Platform". */
+  subtitle: z.string().trim().max(90).default(""),
+  /** Small pill on the card, e.g. "WhatsApp". */
+  tag: z.string().trim().max(24).default(""),
+  description: z.string().trim().max(240).default(""),
+  /** Up to 4 short points. */
+  features: z.array(z.string().trim().min(1).max(90)).max(4).default([]),
+  priceLabel: z.string().trim().max(24).default(""),
+  priceNote: z.string().trim().max(60).default(""),
+  /** The product's own website; every main button opens it in a new tab. */
+  url: httpsUrl,
+  buttonLabel: z.string().trim().max(30).default("Visit website"),
+  /** Optional second button (e.g. a free check or demo page on the product site). */
+  secondLabel: z.string().trim().max(30).default(""),
+  secondUrl: httpsUrl,
+  logoMediaId: z.number().int().positive().nullable().default(null),
+  /** Card header colour. */
+  theme: z.enum(["green", "dark"]).default("green"),
+  /** Service pages that show the large "Powered by our own tool" band for this product. */
+  bandServices: slugList,
+  bandTitle: z.string().trim().max(120).default(""),
+  bandText: z.string().trim().max(300).default(""),
+  /** Service pages that show a one-line card for this product. */
+  cardServices: slugList,
+});
+
+export type Product = z.infer<typeof productSchema>;
+
+export const DEFAULT_PRODUCTS: Product[] = [
+  productSchema.parse({
+    name: "GlobalVendix Connect",
+    menuLine: "WhatsApp marketing, chatbot & AI agent",
+    subtitle: "Official WhatsApp Business Platform (Cloud API)",
+    tag: "WhatsApp",
+    description: "Send WhatsApp campaigns, build chatbots and let an AI agent answer customers, all from one dashboard.",
+    features: ["Bulk campaigns with approved templates", "Visual chatbot builder and AI agent with human handover", "Shared inbox with delivered and read tracking"],
+    priceLabel: "₹1,500",
+    priceNote: "per month, free setup on the yearly plan",
+    url: "https://globalvendix.com/",
+    buttonLabel: "Visit website",
+    theme: "green",
+    bandServices: ["whatsapp-marketing"],
+    bandTitle: "We run your WhatsApp marketing on GlobalVendix Connect",
+    bandText: "Our own platform on the official WhatsApp Business API, so your campaigns, chatbot and replies all run from one place.",
+    cardServices: ["lead-generation"],
+  }),
+  productSchema.parse({
+    name: "GrowVyapar AI",
+    menuLine: "Google Business Profile on autopilot",
+    subtitle: "Google Business Profile automation",
+    tag: "Google profile",
+    description: "AI replies to your Google reviews, writes your Google posts and keeps your profile complete, with you in control.",
+    features: ["AI review replies in English, Hindi and Gujarati", "AI Google posts, keyword research and profile score", "Review QR standee and low-rating alerts"],
+    priceLabel: "₹99",
+    priceNote: "trial month, then from ₹999 a month",
+    url: "https://growvyaparai.com/",
+    buttonLabel: "Visit website",
+    secondLabel: "Free profile score",
+    secondUrl: "https://growvyaparai.com/free-check",
+    theme: "dark",
+    bandServices: ["google-business-profile-optimization"],
+    bandTitle: "We manage your Google profile with GrowVyapar AI",
+    bandText: "Our own software answers reviews and keeps your Google posts going out on time, even on your busiest days.",
+    cardServices: ["seo"],
+  }),
+];
+
+export const productsSchema = z.object({
+  showInHeader: flagOn,
+  menuLabel: text(30, "Products"),
+  showOnHome: flagOn,
+  homeEyebrow: text(60, "Built by Shreeji"),
+  homeTitle: text(120, "Our own marketing products"),
+  homeText: text(300, "The same tools we use for our clients' campaigns, ready for your business. Use them yourself, or let our team run them for you."),
+  showInFooter: flagOn,
+  footerHeading: text(40, "Our products"),
+  showOnServices: flagOn,
+  bandEyebrow: text(60, "Powered by our own tool"),
+  cardLabel: text(60, "Our own tool for this"),
+  items: z.array(productSchema).max(MAX_PRODUCTS).default(DEFAULT_PRODUCTS),
+});
+
+/** Products that are filled in enough to show anywhere. */
+export function liveProducts(p: z.infer<typeof productsSchema>): Product[] {
+  return p.items.filter((i) => i.name && i.url);
+}
+
 export const analyticsSchema = z.object({
   ga4: z.string().trim().default("G-SFC5XDFFKS").refine((v) => v === "" || /^G-[A-Z0-9]{4,20}$/.test(v), "Format: G-XXXXXXXXXX"),
   gtm: z.string().trim().default("").refine((v) => v === "" || /^GTM-[A-Z0-9]{4,12}$/.test(v), "Format: GTM-XXXXXXX"),
@@ -262,6 +365,7 @@ export const SETTING_SCHEMAS = {
   footer: footerSchema,
   analytics: analyticsSchema,
   seo: seoDefaultsSchema,
+  products: productsSchema,
 } as const;
 
 export type SettingGroup = keyof typeof SETTING_SCHEMAS;
@@ -276,6 +380,7 @@ export type SiteSettings = {
   footer: z.infer<typeof footerSchema>;
   analytics: z.infer<typeof analyticsSchema>;
   seo: z.infer<typeof seoDefaultsSchema>;
+  products: z.infer<typeof productsSchema>;
 };
 
 export const isSafeSocial = isSafeHref;

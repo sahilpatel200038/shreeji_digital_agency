@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { getBannerMedia, getMenu, getCoreServices } from "@/lib/data/public";
 import { getSettings } from "@/lib/settings/get";
+import { liveProducts } from "@/lib/settings/schema";
 import { Container, Row } from "@/components/ui/layout";
 import { Icon } from "@/components/ui/icons";
 import { isExternal } from "@/lib/safe-url";
@@ -51,6 +52,7 @@ export async function SiteFooter() {
     : [];
   const shownServices = services.slice(0, footer.servicesLimit);
   const companyLinks = [...company, ...legal];
+  const productLinks = settings.products.showInFooter ? liveProducts(settings.products).map((p) => ({ label: p.name, href: p.url, openInNewTab: true })) : [];
   const year = new Date().getFullYear();
 
   return (
@@ -99,6 +101,7 @@ export async function SiteFooter() {
           </div>
           <div className="space-y-10 lg:space-y-12">
           {footer.showServices && shownServices.length > 0 && <FooterLinks twoColumns title={footer.servicesHeading} links={shownServices.map((s) => ({ label: s.title, href: `/services/${s.slug}` }))} />}
+          {productLinks.length > 0 && <FooterLinks twoColumns title={settings.products.footerHeading} links={productLinks} />}
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1fr_1.3fr]">
             {companyLinks.length > 0 && <FooterLinks title={footer.companyHeading} links={companyLinks} />}
 

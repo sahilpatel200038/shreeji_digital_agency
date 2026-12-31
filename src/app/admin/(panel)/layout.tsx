@@ -13,6 +13,7 @@ const NAV: (AdminNavItem & { perm?: Permission })[] = [
   { href: "/admin/site-pages", label: "Site pages", icon: "layout" },
   { href: "/admin/posts", label: "Blog posts", icon: "edit" },
   { href: "/admin/services", label: "Services", icon: "target" },
+  { href: "/admin/products", label: "Products", icon: "sparkles", perm: "settings:write" },
   { href: "/admin/projects", label: "Projects", icon: "layout" },
   { href: "/admin/team", label: "Team", icon: "users" },
   { href: "/admin/testimonials", label: "Testimonials", icon: "star" },

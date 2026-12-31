@@ -1,6 +1,7 @@
 import { getBannerMedia, getMenu, getServicesGrouped } from "@/lib/data/public";
 import { getSettings } from "@/lib/settings/get";
 import { HeaderNav } from "@/components/site/header-nav";
+import { getShownProducts } from "@/components/site/product-sections";
 
 export async function SiteHeader() {
   const [items, groups, settings] = await Promise.all([
@@ -8,6 +9,7 @@ export async function SiteHeader() {
     getServicesGrouped().catch(() => []),
     getSettings(),
   ]);
+  const products = await getShownProducts().catch(() => null);
   const { header } = settings;
   const logoMedia = await getBannerMedia(header.logoMediaId).catch(() => null);
   return (
@@ -18,6 +20,11 @@ export async function SiteHeader() {
       logo={logoMedia ? `/media/${logoMedia.id}?v=${logoMedia.checksum.slice(0, 8)}` : null}
       brandName={header.brandName}
       brandTagline={header.brandTagline}
+      products={
+        products?.settings.showInHeader && products.items.length > 0
+          ? { label: products.settings.menuLabel || "Products", items: products.items.map((p) => ({ name: p.name, line: p.menuLine, url: p.url, logo: p.logo })) }
+          : null
+      }
       cta={header.showCta && header.ctaLabel && header.ctaHref ? { label: header.ctaLabel, href: header.ctaHref, newTab: header.ctaNewTab } : null}
     />
   );

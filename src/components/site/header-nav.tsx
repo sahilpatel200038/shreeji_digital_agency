@@ -13,6 +13,20 @@ import { linkTitle } from "@/lib/link-title";
 type NavChild = { label: string; href: string; openInNewTab: boolean };
 type NavItem = NavChild & { children: NavChild[] };
 type ServiceGroup = { name: string; services: { slug: string; title: string }[] };
+type ProductMenu = { label: string; items: { name: string; line: string; url: string; logo: string | null }[] };
+
+function initials(name: string) {
+  const words = name.split(/\s+/).filter(Boolean);
+  return (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2)).toUpperCase();
+}
+
+function ProductMark({ logo, name }: { logo: string | null; name: string }) {
+  return (
+    <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-white font-display text-sm font-extrabold text-forest-900">
+      {logo ? <Image src={logo} alt="" width={44} height={44} className="h-9 w-9 object-contain" /> : <span aria-hidden="true">{initials(name)}</span>}
+    </span>
+  );
+}
 
 /** Full-width row that expands/collapses its panel; a button, so it never navigates and works by touch and keyboard. */
 function AccordionToggle({ id, label, expanded, onToggle, className }: { id: string; label: string; expanded: boolean; onToggle: () => void; className?: string }) {
@@ -67,6 +81,7 @@ export function HeaderNav({
   brandName,
   brandTagline,
   cta,
+  products = null,
 }: {
   items: NavItem[];
   groups: ServiceGroup[];
@@ -77,6 +92,8 @@ export function HeaderNav({
   brandTagline: string;
   /** Header button; null = hidden. */
   cta: { label: string; href: string; newTab: boolean } | null;
+  /** The agency's own products; links open their websites in a new tab. null = no menu. */
+  products?: ProductMenu | null;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -148,6 +165,8 @@ export function HeaderNav({
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
+
+  const productsAfter = products ? (items.some((i) => i.href === "/services") ? "/services" : items[items.length - 1]?.href ?? null) : null;
 
   return (
     <header
@@ -255,7 +274,48 @@ export function HeaderNav({
                   )}
                 </li>
               );
-            })}
+            }).flatMap((node, idx) =>
+              products && items[idx]?.href === productsAfter
+                ? [
+                    node,
+                    <li key="__products" className="group relative" onMouseLeave={() => setDropdownsHidden(false)}>
+                      <button
+                        type="button"
+                        aria-haspopup="true"
+                        className="relative inline-flex min-h-11 items-center gap-1 rounded-lg px-3.5 text-[15px] font-semibold text-forest-900 transition hover:text-bronze-700"
+                      >
+                        {products.label}
+                        <Icon name="chevron-down" size={16} className="transition-transform group-hover:rotate-180 group-focus-within:rotate-180" />
+                      </button>
+                      <div className={cn("invisible absolute top-full left-1/2 z-50 w-[400px] -translate-x-1/2 pt-2 opacity-0 transition duration-200 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100", dropdownsHidden && "!invisible !opacity-0 pointer-events-none")}>
+                        <ul className="rounded-[var(--radius-card)] border border-line bg-white p-2 shadow-[var(--shadow-lift)]">
+                          {products.items.map((p) => (
+                            <li key={p.url}>
+                              <a
+                                href={p.url}
+                                target="_blank"
+                                rel="noopener"
+                                title={`Visit ${p.name} (opens in a new tab)`}
+                                onClick={() => onNavigate(p.url)}
+                                className="flex items-center gap-3 rounded-lg p-3 hover:bg-forest-50"
+                              >
+                                <ProductMark logo={p.logo} name={p.name} />
+                                <span className="min-w-0 flex-1">
+                                  <span className="flex items-center gap-1.5 text-[15px] font-bold text-forest-900">
+                                    {p.name}
+                                    <Icon name="arrow-up-right" size={14} className="text-bronze-700" />
+                                  </span>
+                                  {p.line && <span className="block text-sm text-muted">{p.line}</span>}
+                                </span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </li>,
+                  ]
+                : [node],
+            )}
           </ul>
         </nav>
 
@@ -364,7 +424,37 @@ export function HeaderNav({
                       )}
                     </li>
                   );
-                })}
+                }).flatMap((node, idx) =>
+                  products && items[idx]?.href === productsAfter
+                    ? [
+                        node,
+                        <li key="__products">
+                          <AccordionToggle
+                            id="m-products"
+                            label={products.label}
+                            expanded={expanded.has("__products")}
+                            onToggle={() => toggle("__products")}
+                            className="min-h-12 py-3 text-lg font-semibold text-forest-900"
+                          />
+                          <AccordionPanel id="m-products" expanded={expanded.has("__products")}>
+                            <ul className="mb-3 ml-3 space-y-1 border-l-2 border-bronze-300 pl-4">
+                              {products.items.map((p) => (
+                                <li key={p.url}>
+                                  <a href={p.url} target="_blank" rel="noopener" onClick={() => onNavigate(p.url)} className="flex items-center gap-3 rounded-md py-2">
+                                    <ProductMark logo={p.logo} name={p.name} />
+                                    <span>
+                                      <span className="block text-base font-semibold text-forest-900">{p.name} ↗</span>
+                                      {p.line && <span className="block text-sm text-muted">{p.line}</span>}
+                                    </span>
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                          </AccordionPanel>
+                        </li>,
+                      ]
+                    : [node],
+                )}
               </ul>
               {cta && (
                 <ButtonLink href={cta.href} variant="accent" size="lg" className="mt-6 w-full" arrow external={cta.newTab} onClick={() => onNavigate(cta.href)}>

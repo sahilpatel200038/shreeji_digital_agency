@@ -14,6 +14,7 @@ import { JsonLd } from "@/components/ui/json-ld";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { FaqAccordion } from "@/components/ui/faq-accordion";
 import { ServicesSliderSection } from "@/components/site/slider-sections";
+import { ServiceProducts } from "@/components/site/product-sections";
 import { BlockRenderer } from "@/components/blocks/block-renderer";
 import { serviceImageAlt, serviceImageTitle } from "@/lib/image-alt";
 
@@ -166,6 +167,8 @@ export default async function ServiceDetailPage({ params }: Props) {
           </div>
         </Section>
       )}
+
+      <ServiceProducts slug={service.slug} />
 
       {o.showProcess && service.process.length > 0 && (
         <Section tone="forest" labelledBy="process-title">

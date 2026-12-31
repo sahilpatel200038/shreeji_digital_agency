@@ -44,5 +44,6 @@ export const getSettings = cache(async (): Promise<SiteSettings> => {
     footer: parseGroup("footer", map.get("footer")),
     analytics: parseGroup("analytics", map.get("analytics")),
     seo: parseGroup("seo", map.get("seo")),
+    products: parseGroup("products", map.get("products")),
   };
 });

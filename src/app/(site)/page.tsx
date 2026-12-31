@@ -19,6 +19,7 @@ import { AutoplayVideo } from "@/components/ui/autoplay-video";
 import { parseVideoUrl } from "@/lib/video";
 import { Slider } from "@/components/ui/slider";
 import { ServicesSliderSection, WorkSliderSection } from "@/components/site/slider-sections";
+import { ProductsHomeSection } from "@/components/site/product-sections";
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
@@ -201,6 +202,9 @@ export default async function HomePage() {
           }
         />
       )}
+
+      {/* The agency's own products (Admin > Products) */}
+      <ProductsHomeSection />
 
       {/* Process */}
       {home.showProcess && home.process.length > 0 && (
