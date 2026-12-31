@@ -47,6 +47,7 @@ export async function saveProducts(_prev: unknown, fd: FormData): Promise<Action
         buttonLabel: str(fd, k("buttonLabel")) || "Visit our product",
         secondLabel: str(fd, k("secondLabel")),
         secondUrl: str(fd, k("secondUrl")),
+        buttonsNote: str(fd, k("buttonsNote")),
         logoMediaId: Number.isInteger(logo) && logo > 0 ? logo : null,
         wideLogoMediaId: Number.isInteger(wide) && wide > 0 ? wide : null,
         // Built-in logos stay unless "use the built-in logo" is unticked.

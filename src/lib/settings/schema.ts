@@ -268,7 +268,7 @@ export const productSchema = z.object({
   tag: z.string().trim().max(24).default(""),
   description: z.string().trim().max(240).default(""),
   /** Up to 4 short points. */
-  features: z.array(z.string().trim().min(1).max(90)).max(4).default([]),
+  features: z.array(z.string().trim().min(1).max(90)).max(6).default([]),
   priceLabel: z.string().trim().max(24).default(""),
   priceNote: z.string().trim().max(60).default(""),
   /** The product's own website; every main button opens it in a new tab. */
@@ -277,6 +277,8 @@ export const productSchema = z.object({
   /** Optional second button (e.g. a free check or demo page on the product site). */
   secondLabel: z.string().trim().max(30).default(""),
   secondUrl: httpsUrl,
+  /** Small line under the buttons, e.g. what the second button gives for free. */
+  buttonsNote: z.string().trim().max(120).default(""),
   /** Square logo from the media library; overrides the built-in one. */
   logoMediaId: z.number().int().positive().nullable().default(null),
   /** Wide logo (with the name) from the media library; overrides the built-in one. Shown on service page bands. */
@@ -322,14 +324,22 @@ export const DEFAULT_PRODUCTS: Product[] = [
     subtitle: "Google Business Profile automation",
     tag: "Google profile",
     description: "AI replies to your Google reviews, writes your Google posts and keeps your profile complete, with you in control.",
-    features: ["AI review replies in English, Hindi and Gujarati", "AI Google posts, keyword research and profile score", "Review QR standee and low-rating alerts"],
+    features: [
+      "AI review replies in English, Hindi and Gujarati",
+      "AI Google posts, keyword research and profile score",
+      "Review QR standee and low-rating alerts",
+      "AI ready score and report [new]",
+      "Questions and answers in Google and AI search [new]",
+      "AI Pack add-on from ₹299 a month [new]",
+    ],
     priceLabel: "₹99",
     priceNote: "trial month, then from ₹999 a month",
     url: "https://growvyaparai.com/",
     logoSrc: "/images/products/growvyapar-mark.webp",
     wideLogoSrc: "/images/products/growvyapar-logo.webp",
     buttonLabel: "Visit our product",
-    secondLabel: "Free profile score",
+    secondLabel: "Check your AI & profile score",
+    buttonsNote: "Free AI score of your Google profile in 30 seconds. No sign-up needed.",
     secondUrl: "https://growvyaparai.com/free-check",
     theme: "dark",
     bandServices: ["google-business-profile-optimization"],

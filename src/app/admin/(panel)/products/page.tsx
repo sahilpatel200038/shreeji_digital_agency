@@ -94,13 +94,14 @@ export default async function ProductsAdmin() {
                   <TextInput label="Card subtitle" name={k("subtitle")} defaultValue={p?.subtitle} maxLength={90} />
                   <TextInput label="Tag" name={k("tag")} defaultValue={p?.tag} maxLength={24} hint="Small pill on the card, e.g. WhatsApp." />
                   <TextArea label="Description" name={k("description")} defaultValue={p?.description} rows={2} maxLength={240} className="md:col-span-2" />
-                  <TextArea label="Key points (one per line, up to 4)" name={k("features")} defaultValue={p?.features.join("\n")} rows={4} className="md:col-span-2" />
+                  <TextArea label="Key points (one per line, up to 6)" hint="End a line with [new] to show a NEW tag, e.g. AI ready score [new]" name={k("features")} defaultValue={p?.features.join("\n")} rows={4} className="md:col-span-2" />
                   <TextInput label="Price" name={k("priceLabel")} defaultValue={p?.priceLabel} maxLength={24} hint="e.g. ₹1,500. Empty hides the price." />
                   <TextInput label="Price note" name={k("priceNote")} defaultValue={p?.priceNote} maxLength={60} hint="e.g. per month" />
                   <TextInput label="Main button text" name={k("buttonLabel")} defaultValue={p?.buttonLabel ?? "Visit our product"} maxLength={30} />
                   <span className="hidden md:block" />
                   <TextInput label="Second button text (optional)" name={k("secondLabel")} defaultValue={p?.secondLabel} maxLength={30} />
                   <TextInput label="Second button link" name={k("secondUrl")} defaultValue={p?.secondUrl} maxLength={300} placeholder="https://…" />
+                  <TextInput label="Small line under the buttons (optional)" name={k("buttonsNote")} defaultValue={p?.buttonsNote} maxLength={120} className="md:col-span-2" hint="e.g. Free AI score of your Google profile in 30 seconds." />
                 </div>
                 <h3 className="t-h3 mt-6 mb-3 !text-lg">Logos</h3>
                 <div className="grid gap-6 md:grid-cols-2">

@@ -54,6 +54,18 @@ export function ProductLogo({ product, size = 56, className }: { product: ShownP
   );
 }
 
+/** A key point; a trailing "[new]" becomes a NEW tag. */
+function FeatureText({ text }: { text: string }) {
+  const m = /^(.*?)\s*\[new\]$/i.exec(text);
+  if (!m) return <span>{text}</span>;
+  return (
+    <span>
+      {m[1]}
+      <span className="ml-2 inline-block rounded-full bg-[#4ade80] px-2 py-0.5 align-[2px] text-[10px] leading-none font-extrabold tracking-wide text-forest-950">NEW</span>
+    </span>
+  );
+}
+
 const visitTitle = (p: Product) => `Visit ${p.name} (opens in a new tab)`;
 
 function ProductCard({ product }: { product: ShownProduct }) {
@@ -75,7 +87,7 @@ function ProductCard({ product }: { product: ShownProduct }) {
             {product.features.map((f) => (
               <li key={f} className="flex gap-2.5 text-[15px] text-muted">
                 <Icon name="check" size={18} className="mt-0.5 shrink-0 text-bronze-700" />
-                {f}
+                <FeatureText text={f} />
               </li>
             ))}
           </ul>
@@ -99,6 +111,7 @@ function ProductCard({ product }: { product: ShownProduct }) {
               </ButtonLink>
             )}
           </div>
+          {product.buttonsNote && <p className="text-sm text-muted">{product.buttonsNote}</p>}
         </div>
       </div>
     </article>
@@ -147,7 +160,7 @@ export async function ServiceProducts({ slug }: { slug: string }) {
                       {p.features.map((f) => (
                         <li key={f} className="flex gap-2.5 text-white/90">
                           <Icon name="check" size={18} className="mt-1 shrink-0 text-gold-300" />
-                          {f}
+                          <FeatureText text={f} />
                         </li>
                       ))}
                     </ul>
@@ -163,6 +176,7 @@ export async function ServiceProducts({ slug }: { slug: string }) {
                       </ButtonLink>
                     )}
                   </div>
+                  {p.buttonsNote && <p className="mt-3 text-sm text-white/70">{p.buttonsNote}</p>}
                 </div>
                 <div className="rounded-[var(--radius-card)] bg-white p-6 text-forest-900 shadow-[var(--shadow-lift)]">
                   {p.wideLogo ? (
